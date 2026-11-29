@@ -4,7 +4,7 @@ Code-driven pipeline that turns a short pharmacology script into a narrated, cap
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
 
-> **Status:** work in progress. Six reel formats work today as separate scripts. They are being refactored into one shared core (see [Roadmap](#roadmap)).
+> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (see [Roadmap](#roadmap)).
 
 ## How it works
 
@@ -23,12 +23,22 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 
 | Format | Visual style | What it's for |
 |---|---|---|
-| Drug of the Day | Dark cards, chips, progress bar | One drug: mechanism, uses, adverse effects |
+| Drug of the Day | Dark cards, chips, progress bar, or a custom animated scene per drug | One drug: mechanism, uses, adverse effects |
 | Q&A Quiz | Countdown ring, answer reveal | 3 exam-style questions |
 | Split | Side-by-side comparison | Two drugs, two patients |
 | Blocky 3D Story | Three.js blocky characters | Story-driven explainers (e.g. grapefruit + CYP3A4) |
 | Case File | Blocky 3D, MCQ scenario | Clinical case with a pause to answer |
+| Guess the Drug | 3 clues + countdown | Guess the drug before the reveal |
 | Wiring | Animated SVG blueprint | Analogies (e.g. general vs local anaesthesia) |
+
+## Make a reel
+
+```bash
+python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> atorvastatin.mp4
+python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
+```
+
+Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
 
 ## Requirements
 
@@ -47,7 +57,13 @@ playwright install chromium
 - [x] `core/voice.py`: shared TTS wrapper and pronunciation overrides
 - [x] `core/captions.py`: one caption-timing algorithm for phrase and word captions
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
-- [ ] Move all six formats onto the core
+- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN with a custom animated scene)
+- [ ] Q&A Quiz
+- [ ] Split
+- [ ] Guess the Drug
+- [ ] Wiring
+- [ ] Blocky 3D
+- [ ] Case File
 - [ ] Scripts as YAML instead of Python lists
 - [ ] Single CLI: `python -m reels build dotd scripts/amlodipine.yaml`
 - [ ] Shared cover generator

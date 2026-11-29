@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<!-- PharmDaily DOTD: Glyceryl trinitrate, custom animated scene.
+     Timing comes from window.CFG (SC / CAP / T) written by formats/dotd/build.py.
+     C(n) = start time of caption n (counted across the whole reel). -->
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#111214}
+body{font-family:Poppins,sans-serif;color:#f2f2f0;position:relative}
+#bg{position:absolute;inset:0}
+#grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.abs{position:absolute}
+#hdr{position:absolute;left:0;top:0;width:1080px;height:149px;background:#17181b;border-bottom:2px solid #2a2b30}
+#logo{position:absolute;left:60px;top:33px;width:84px;height:84px;border-radius:22px;background:#7f87fb}
+#logo i{position:absolute;left:18px;top:31px;width:48px;height:22px;border-radius:11px;background:#fff;transform:rotate(-35deg);overflow:hidden}
+#logo i:after{content:"";position:absolute;left:24px;top:0;width:24px;height:22px;background:#c9ccff}
+#wm{position:absolute;left:166px;top:42px;font:700 45px Inter,sans-serif;letter-spacing:-.5px}
+#prog{position:absolute;left:60px;top:196px;width:960px;height:7px;display:flex;gap:12px}
+#prog div{flex:1;height:7px;border-radius:4px;background:#2c2d33;overflow:hidden}
+#prog b{display:block;height:100%;width:0;background:#2cd2bf;border-radius:4px}
+.scene{position:absolute;inset:0;opacity:0}
+.lbl{position:absolute;left:0;width:1080px;text-align:center;font:600 30px Poppins;letter-spacing:7px;color:#2cd2bf}
+.ttl{position:absolute;left:0;width:1080px;text-align:center;font:700 96px Poppins;letter-spacing:-1.5px;color:#f4f4f2}
+.mask{position:absolute;left:0;width:1080px;overflow:hidden;text-align:center}
+.mask span{display:inline-block}
+.tag{display:inline-block;font:600 32px Poppins;padding:12px 30px;border-radius:40px;border:2px solid #34363d;color:#d9dae0;margin:0 8px;background:#18191d}
+.node{position:absolute;left:60px;width:580px;height:130px;border-radius:30px;background:#1a1b1f;border:2px solid #2c2d33;display:flex;align-items:center;gap:24px;padding:0 26px;font:600 40px Poppins;color:#f2f2f0;opacity:0}
+.node svg{width:80px;height:80px;flex:none}
+.card{position:absolute;left:60px;width:960px;height:180px;border-radius:34px;background:#18191d;border:2px solid #2cd2bf55;display:flex;align-items:center;gap:30px;padding:0 36px;opacity:0}
+.card svg{width:96px;height:96px;flex:none}
+.card .k{font:600 26px Poppins;letter-spacing:4px;color:#2cd2bf}
+.card .v{font:700 44px Poppins;color:#f4f4f2;margin-top:2px}
+.tile{position:absolute;width:470px;height:380px;border-radius:34px;background:#18191d;border:2px solid #2c2d33;opacity:0;overflow:hidden}
+.tile svg{position:absolute;left:0;top:10px;width:470px;height:270px}
+.tile .tl{position:absolute;left:0;bottom:30px;width:100%;text-align:center;font:600 38px Poppins}
+.tile .dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#f66f6f;margin-right:14px;vertical-align:middle;position:relative;top:-4px}
+.panel{position:absolute;left:60px;width:960px;border-radius:34px;background:#18191d;border:2px solid #2c2d33;opacity:0;overflow:hidden}
+.row{position:absolute;left:60px;width:960px;height:108px;border-radius:28px;background:#18191d;border:2px solid #2a2b30;display:flex;align-items:center;padding:0 34px;opacity:0;font:600 40px Poppins}
+.row .n{width:58px;height:58px;border-radius:50%;background:#2cd2bf22;color:#2cd2bf;font:700 30px Poppins;display:flex;align-items:center;justify-content:center;margin-right:28px}
+.row .k{color:#f4f4f2;flex:1}
+.row .v{font-weight:700}
+.btn{position:absolute;top:1170px;width:465px;height:110px;border-radius:30px;display:flex;align-items:center;justify-content:center;font:700 34px Poppins;letter-spacing:3px;opacity:0}
+#cap{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:1450px;max-width:980px;padding:22px 44px;background:rgba(24,25,28,.94);border:2px solid #2c2d33;border-radius:22px;font:700 58px Poppins;text-align:center;line-height:1.22;white-space:normal;opacity:0}
+#cap em{font-style:normal;color:#2cd2bf}
+.teal{color:#2cd2bf}.coral{color:#f66f6f}
+</style></head><body>
+<div id="bg"></div>
+<svg id="grain" width="1080" height="1920"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="1080" height="1920" filter="url(#nz)"/></svg>
+
+<!-- ============ SCENE 0 : HOOK ============ -->
+<div class="scene" id="s0">
+ <div id="mw" class="abs" style="left:0;top:0;width:1080px;height:1920px;transform-origin:540px 700px">
+ <svg id="m" viewBox="0 0 800 800" width="900" height="900" style="position:absolute;left:90px;top:250px;overflow:visible">
+  <defs>
+   <clipPath id="open"><path d="M95 400 C 150 250 270 205 400 205 C 530 205 650 250 705 400 C 650 560 530 620 400 620 C 270 620 150 560 95 400 Z"/></clipPath>
+   <linearGradient id="lipU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88a7e"/><stop offset="1" stop-color="#c25a55"/></linearGradient>
+   <linearGradient id="lipD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9605a"/><stop offset="1" stop-color="#e3857a"/></linearGradient>
+   <radialGradient id="cav" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#2a0c0f"/><stop offset=".7" stop-color="#521b1f"/><stop offset="1" stop-color="#6e2a2c"/></radialGradient>
+   <linearGradient id="tng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a3a0"/><stop offset="1" stop-color="#e07a7a"/></linearGradient>
+   <linearGradient id="tngU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9706f"/><stop offset="1" stop-color="#c55d60"/></linearGradient>
+   <radialGradient id="tabG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd3dc"/></radialGradient>
+   <linearGradient id="tth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e6ea"/></linearGradient>
+   <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".55"/></filter>
+  </defs>
+  <ellipse cx="400" cy="420" rx="360" ry="330" fill="#f66f6f" opacity=".05" style="filter:blur(40px)"/>
+  <g filter="url(#sh)">
+  <path d="M95 400 C 150 250 270 205 400 205 C 530 205 650 250 705 400 C 650 560 530 620 400 620 C 270 620 150 560 95 400 Z" fill="url(#cav)"/>
+  <g clip-path="url(#open)">
+   <path d="M150 300 C 200 250 300 238 400 238 C 500 238 600 250 650 300 C 600 330 560 380 540 420 C 500 350 450 320 400 320 C 350 320 300 350 260 420 C 240 380 200 330 150 300 Z" fill="#7a2f31" opacity=".8"/>
+   <ellipse cx="400" cy="400" rx="140" ry="95" fill="#1e0709"/>
+   <path d="M378 300 C 378 330 384 352 400 362 C 416 352 422 330 422 300 Z" fill="#a8484a"/>
+   <g id="floor"><path d="M135 610 C 160 505 270 462 400 462 C 530 462 640 505 665 610 L665 630 L135 630 Z" fill="#c8615f"/>
+    <path d="M400 470 L400 552" stroke="#e8918e" stroke-width="9" stroke-linecap="round"/>
+    <g fill="none" stroke-linecap="round" stroke="#5b6fd0" opacity=".85"><path id="v1" d="M330 520 C 290 512 260 508 228 505" stroke-width="7"/><path id="v2" d="M330 520 C 360 527 385 537 398 542 C 420 534 450 524 480 517 C 520 510 550 506 572 504" stroke-width="7"/><path id="v3" d="M330 528 C 300 535 262 539 215 535" stroke-width="5"/>
+     </g></g>
+   <g id="vglow" fill="none" stroke="#2cd2bf" stroke-linecap="round" filter="url(#gl)"><path id="w1" d="M330 520 C 290 512 260 508 228 505" stroke-width="8"/><path id="w2" d="M330 520 C 360 527 385 537 398 542 C 420 534 450 524 480 517 C 520 510 550 506 572 504" stroke-width="8"/><path id="w3" d="M330 528 C 300 535 262 539 215 535" stroke-width="6"/></g>
+   <g id="parts"></g>
+   <g id="tabU" opacity="0"><ellipse cx="0" cy="0" rx="30" ry="15" fill="url(#tabG)" stroke="#9aa0ad" stroke-width="1.5"/><line x1="-13" y1="0" x2="13" y2="0" stroke="#aab0bc" stroke-width="2"/></g>
+   <g id="bub"></g>
+   <g id="tongue"><path d="M140 575 C 165 470 270 425 400 425 C 530 425 635 470 660 575 C 610 625 520 645 400 645 C 280 645 190 625 140 575 Z" fill="url(#tng)"/>
+    <path id="tUnder" d="M160 600 C 220 640 300 650 400 650 C 500 650 580 640 640 600 C 600 625 520 640 400 640 C 280 640 200 625 160 600 Z" fill="url(#tngU)"/>
+    <path d="M400 448 L400 530" stroke="#d66f70" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M330 560 Q400 590 470 560" stroke="#ffd3cf" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/></g>
+   <path d="M95 400 C 150 250 270 205 400 205 C 530 205 650 250 705 400 L705 230 L95 230 Z" fill="#c86a6c"/>
+   <g fill="url(#tth)" stroke="#d6d8de" stroke-width="2"><path d="M340 200 L398 200 L398 282 Q398 292 388 292 L350 292 Q340 292 340 282 Z"/><path d="M402 200 L460 200 L460 282 Q460 292 450 292 L412 292 Q402 292 402 282 Z"/><path d="M287 208 L338 208 L338 272 Q338 282 328 282 L297 282 Q287 282 287 272 Z"/><path d="M462 208 L513 208 L513 272 Q513 282 503 282 L472 282 Q462 282 462 272 Z"/><path d="M242 222 L285 222 L285 262 Q285 272 275 272 L252 272 Q242 272 242 262 Z"/><path d="M515 222 L558 222 L558 262 Q558 272 548 272 L525 272 Q515 272 515 262 Z"/><path d="M203 244 L240 244 L240 274 Q240 284 230 284 L213 284 Q203 284 203 274 Z"/><path d="M560 244 L597 244 L597 274 Q597 284 587 284 L570 284 Q560 284 560 274 Z"/><path d="M170 270 L201 270 L201 290 Q201 300 191 300 L180 300 Q170 300 170 290 Z"/><path d="M599 270 L630 270 L630 290 Q630 300 620 300 L609 300 Q599 300 599 290 Z"/><path d="M352 620 L398 620 L398 570 Q398 560 388 560 L362 560 Q352 560 352 570 Z"/><path d="M402 620 L448 620 L448 570 Q448 560 438 560 L412 560 Q402 560 402 570 Z"/><path d="M306 614 L350 614 L350 566 Q350 556 340 556 L316 556 Q306 556 306 566 Z"/><path d="M450 614 L494 614 L494 566 Q494 556 484 556 L460 556 Q450 556 450 566 Z"/><path d="M262 604 L304 604 L304 556 Q304 546 294 546 L272 546 Q262 546 262 556 Z"/><path d="M496 604 L538 604 L538 556 Q538 546 528 546 L506 546 Q496 546 496 556 Z"/><path d="M222 590 L260 590 L260 542 Q260 532 250 532 L232 532 Q222 532 222 542 Z"/><path d="M540 590 L578 590 L578 542 Q578 532 568 532 L550 532 Q540 532 540 542 Z"/><path d="M188 568 L220 568 L220 525 Q220 515 210 515 L198 515 Q188 515 188 525 Z"/><path d="M580 568 L612 568 L612 525 Q612 515 602 515 L590 515 Q580 515 580 525 Z"/></g>
+   <g id="ghost" opacity="0"><ellipse cx="0" cy="0" rx="30" ry="15" fill="none" stroke="#f66f6f" stroke-width="4" stroke-dasharray="7 6"/></g>
+  </g>
+  <path d="M70 400 C110 240 220 140 330 130 C365 127 385 145 400 150 C415 145 435 127 470 130 C580 140 690 240 730 400 L705 400 C650 250 530 205 400 205 C270 205 150 250 95 400 Z" fill="url(#lipU)"/>
+  <path d="M70 400 L95 400 C150 560 270 620 400 620 C530 620 650 560 705 400 L730 400 C700 600 560 700 400 705 C240 700 100 600 70 400 Z" fill="url(#lipD)"/>
+  <path d="M300 160 Q340 150 370 162" stroke="#ffd0c8" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/><path d="M430 162 Q460 150 500 160" stroke="#ffd0c8" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M310 668 Q400 685 490 668" stroke="#ffd6cd" stroke-width="12" fill="none" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <g id="tab"><ellipse cx="0" cy="0" rx="30" ry="15" fill="url(#tabG)" stroke="#9aa0ad" stroke-width="1.5"/><line x1="-13" y1="0" x2="13" y2="0" stroke="#aab0bc" stroke-width="2"/></g>
+  <path id="tp" d="M330 70 C 335 200 345 360 330 522" fill="none"/>
+  <g id="xmark" opacity="0" transform="translate(400 380)"><circle r="58" fill="#1b1416" stroke="#f66f6f" stroke-width="7"/><path d="M-26 -26 L26 26 M26 -26 L-26 26" stroke="#f66f6f" stroke-width="10" stroke-linecap="round"/></g>
+  <g id="lab1" opacity="0"><line x1="330" y1="545" x2="330" y2="728" stroke="#2cd2bf" stroke-width="3" stroke-dasharray="5 5"/><rect x="180" y="724" width="300" height="56" rx="28" fill="#122a28" stroke="#2cd2bf" stroke-width="3"/><text x="330" y="761" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="25" fill="#2cd2bf" letter-spacing="2">UNDER TONGUE ✓</text></g>
+  <g id="lab2" opacity="0"><rect x="480" y="330" width="210" height="56" rx="28" fill="#2a1517" stroke="#f66f6f" stroke-width="3"/><text x="585" y="367" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="25" fill="#f66f6f" letter-spacing="2">SWALLOW ✕</text></g>
+  <g id="drop" opacity="0"><path d="M330 -20 L 330 40" stroke="#f2f2f0" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/><path d="M316 28 L330 46 L344 28" fill="none" stroke="#f2f2f0" stroke-width="4" stroke-linecap="round"/></g>
+ </svg>
+ </div>
+ <div id="nmLbl" class="lbl" style="top:800px;opacity:0">DRUG OF THE DAY</div>
+ <div class="mask" style="top:838px;height:150px"><span id="nm1" style="font:700 124px Poppins;letter-spacing:-2px">Glyceryl</span></div>
+ <div class="mask" style="top:978px;height:150px"><span id="nm2" style="font:700 124px Poppins;letter-spacing:-2px">Trinitrate</span></div>
+ <div id="nmCls" class="abs" style="left:0;width:1080px;text-align:center;top:1136px;font:600 50px Poppins;color:#2cd2bf;opacity:0">Nitrate vasodilator</div>
+ <div class="abs" style="left:0;width:1080px;text-align:center;top:1230px"><span class="tag" id="tg0" style="opacity:0">GTN</span><span class="tag" id="tg1" style="opacity:0">Organic nitrate</span><span class="tag" id="tg2" style="opacity:0">Sublingual</span></div>
+</div>
+
+<!-- ============ SCENE 1 : MECHANISM ============ -->
+<div class="scene" id="s1">
+ <div class="lbl" id="s1l" style="top:252px">1 / 3 · MECHANISM</div>
+ <div class="ttl" id="s1t" style="top:290px">Vasodilator</div>
+ <svg id="cn" class="abs" style="left:0;top:0" width="1080" height="1920"><g id="cnl" stroke="#2cd2bf" stroke-width="4" stroke-linecap="round"></g><circle id="pk" r="11" fill="#2cd2bf" filter="url(#gl)" opacity="0"/><circle id="pk2" r="22" fill="#2cd2bf" opacity="0" style="filter:blur(8px)"/></svg>
+ <div class="node" id="n0" style="top:480px"><svg viewBox="0 0 80 80"><g transform="rotate(-35 40 40)"><rect x="12" y="28" width="56" height="24" rx="12" fill="#f2f2f0"/><path d="M40 28 H56 A12 12 0 0 1 56 52 H40 Z" fill="#2cd2bf"/></g></svg>Organic nitrate</div>
+ <div class="node" id="n1" style="top:650px"><svg viewBox="0 0 80 80"><line x1="28" y1="40" x2="52" y2="40" stroke="#9a9ba3" stroke-width="5"/><circle cx="26" cy="40" r="17" fill="#6f8ff5"/><circle cx="56" cy="40" r="17" fill="#f66f6f"/><text x="26" y="47" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="19" fill="#fff">N</text><text x="56" y="47" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="19" fill="#fff">O</text></svg>Nitric oxide (NO)</div>
+ <div class="node" id="n2" style="top:820px"><svg viewBox="0 0 80 80"><g id="gear" transform="translate(40 40)"><circle r="22" fill="none" stroke="#2cd2bf" stroke-width="7"/><g stroke="#2cd2bf" stroke-width="9" stroke-linecap="round"><line y1="-30" y2="-35"/><line y1="30" y2="35"/><line x1="-30" x2="-35"/><line x1="30" x2="35"/><line x1="21" y1="21" x2="25" y2="25"/><line x1="-21" y1="-21" x2="-25" y2="-25"/><line x1="21" y1="-21" x2="25" y2="-25"/><line x1="-21" y1="21" x2="-25" y2="25"/></g></g></svg>Guanyl cyclase</div>
+ <div class="node" id="n3" style="top:990px"><svg viewBox="0 0 80 80"><g id="upA"><path d="M40 12 L64 40 H50 V68 H30 V40 H16 Z" fill="#2cd2bf"/></g></svg><span>↑ cGMP</span></div>
+ <div class="node" id="n4" style="top:1160px"><svg viewBox="0 0 80 80"><path id="vIc1" d="M14 12 C 22 30 22 50 14 68" fill="none" stroke="#2cd2bf" stroke-width="7" stroke-linecap="round"/><path id="vIc2" d="M66 12 C 58 30 58 50 66 68" fill="none" stroke="#2cd2bf" stroke-width="7" stroke-linecap="round"/></svg>Vasodilation</div>
+ <div id="vesL" class="abs" style="left:680px;width:340px;top:436px;text-align:center;font:600 22px Poppins;letter-spacing:4px;color:#8e9097;opacity:0">BLOOD VESSEL</div>
+ <svg id="ves" class="abs" style="left:680px;top:480px;opacity:0" width="340" height="810" viewBox="0 0 340 810">
+  <defs><pattern id="musc" patternUnits="userSpaceOnUse" width="46" height="26"><rect id="mfill" width="46" height="26" fill="#c95a63"/><rect y="20" width="46" height="6" fill="#00000040"/></pattern>
+   <clipPath id="vclip"><rect x="0" y="0" width="340" height="810" rx="40"/></clipPath>
+   <linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111214"/><stop offset=".12" stop-color="#111214" stop-opacity="0"/><stop offset=".88" stop-color="#111214" stop-opacity="0"/><stop offset="1" stop-color="#111214"/></linearGradient></defs>
+  <g clip-path="url(#vclip)">
+   <rect id="lum" x="110" y="0" width="120" height="810" fill="#3b1820"/>
+   <g id="rbc"></g>
+   <rect id="wl" x="64" y="0" width="46" height="810" fill="url(#musc)"/>
+   <rect id="wr" x="230" y="0" width="46" height="810" fill="url(#musc)"/>
+   <rect width="340" height="810" fill="url(#fadeV)"/>
+  </g>
+  <g id="arw" opacity="0" stroke="#2cd2bf" stroke-width="6" stroke-linecap="round" fill="none"><line id="arL" x1="120" y1="405" x2="220" y2="405"/><path id="ah1" d="M134 391 L120 405 L134 419"/><path id="ah2" d="M206 391 L220 405 L206 419"/></g>
+ </svg>
+ <div id="relB" class="abs" style="left:700px;width:300px;top:1308px;height:62px;border-radius:31px;background:#122a28;border:3px solid #2cd2bf;color:#2cd2bf;font:700 28px Poppins;letter-spacing:3px;display:flex;align-items:center;justify-content:center;opacity:0">RELAXED ✓</div>
+</div>
+
+<!-- ============ SCENE 2 : USES ============ -->
+<div class="scene" id="s2">
+ <div class="lbl" style="top:252px">2 / 3 · USES</div>
+ <div class="ttl" id="s2t" style="top:290px">Angina</div>
+ <svg id="hsv" class="abs" style="left:0;top:0" width="1080" height="1920">
+  <defs><linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8080"/><stop offset="1" stop-color="#c63c4e"/></linearGradient>
+   <linearGradient id="hT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe6d3"/><stop offset="1" stop-color="#17988a"/></linearGradient></defs>
+  <circle id="hglow" cx="540" cy="660" r="210" fill="#f66f6f" opacity="0" style="filter:blur(40px)"/>
+  <circle id="shield" cx="540" cy="660" r="225" fill="none" stroke="#2cd2bf" stroke-width="6" stroke-dasharray="26 18" opacity="0"/>
+  <g id="spikes" stroke="#f66f6f" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="heart" transform="translate(540 660)"><g id="hs"><path id="hpR" d="M0 150 C -120 60 -185 0 -185 -75 C -185 -130 -140 -170 -88 -170 C -48 -170 -15 -148 0 -115 C 15 -148 48 -170 88 -170 C 140 -170 185 -130 185 -75 C 185 0 120 60 0 150 Z" fill="url(#hR)"/><path id="hpT" d="M0 150 C -120 60 -185 0 -185 -75 C -185 -130 -140 -170 -88 -170 C -48 -170 -15 -148 0 -115 C 15 -148 48 -170 88 -170 C 140 -170 185 -130 185 -75 C 185 0 120 60 0 150 Z" fill="url(#hT)" opacity="0"/><path d="M-120 -110 C -105 -135 -80 -140 -60 -135" stroke="#ffffff" stroke-opacity=".45" stroke-width="10" fill="none" stroke-linecap="round"/></g></g>
+  <circle id="ring" cx="540" cy="660" r="10" fill="none" stroke="#2cd2bf" stroke-width="10" opacity="0"/>
+  <g id="sw" opacity="0" transform="translate(870 500)"><circle r="62" fill="#18191d" stroke="#2cd2bf" stroke-width="6"/><rect x="-10" y="-82" width="20" height="16" rx="4" fill="#2cd2bf"/><path id="swArc" d="" fill="#2cd2bf" opacity=".35"/><line id="swH" x1="0" y1="0" x2="0" y2="-46" stroke="#f2f2f0" stroke-width="6" stroke-linecap="round"/><circle r="7" fill="#f2f2f0"/></g>
+ </svg>
+ <div id="painT" class="abs" style="left:80px;top:470px;height:58px;padding:0 26px;border-radius:29px;background:#2a1517;border:3px solid #f66f6f;color:#f66f6f;font:700 26px Poppins;letter-spacing:3px;display:flex;align-items:center;opacity:0">CHEST PAIN</div>
+ <div id="pill" class="abs" style="left:0;top:628px;width:150px;height:64px;border-radius:32px;background:linear-gradient(90deg,#f4f4f2 50%,#2cd2bf 50%);box-shadow:0 0 30px #2cd2bf88;opacity:0;font:700 24px Poppins;color:#111;display:flex;align-items:center;padding-left:18px">GTN</div>
+ <div id="stamp" class="abs" style="left:300px;top:830px;width:480px;height:84px;border-radius:20px;border:5px solid #2cd2bf;color:#2cd2bf;background:#111214e0;font:800 36px Poppins;letter-spacing:4px;display:flex;align-items:center;justify-content:center;opacity:0">ATTACK ABORTED</div>
+ <div class="card" id="ca" style="top:960px"><svg viewBox="0 0 96 96"><rect width="96" height="96" rx="26" fill="#2cd2bf1f"/><path d="M18 52 C 26 36 50 30 76 40" fill="none" stroke="#f2919f" stroke-width="9" stroke-linecap="round"/><ellipse cx="44" cy="62" rx="13" ry="7" fill="#fff"/><path d="M60 66 L72 54" stroke="#2cd2bf" stroke-width="0"/><path d="M62 20 L54 36 H64 L56 52" fill="none" stroke="#2cd2bf" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><div class="k">SUBLINGUAL</div><div class="v">Aborts an attack fast</div></div></div>
+ <div class="card" id="cb" style="top:1170px"><svg viewBox="0 0 96 96"><rect width="96" height="96" rx="26" fill="#2cd2bf1f"/><path id="shI" d="M48 16 L74 26 V46 C74 62 62 74 48 80 C34 74 22 62 22 46 V26 Z" fill="none" stroke="#2cd2bf" stroke-width="6" stroke-linejoin="round"/><path d="M36 48 L45 57 L61 39" fill="none" stroke="#2cd2bf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="k">LONG-ACTING</div><div class="v">Prevent attacks</div></div></div>
+</div>
+
+<!-- ============ SCENE 3 : ADVERSE EFFECTS ============ -->
+<div class="scene" id="s3">
+ <div class="lbl" style="top:252px">3 / 3 · ADVERSE EFFECTS</div>
+ <div class="ttl" id="s3t" style="top:290px">Side effects</div>
+ <div id="grid" class="abs" style="left:0;top:0;width:1080px;height:1920px">
+  <div class="tile" id="t0" style="left:60px;top:440px"><svg viewBox="0 0 470 270"><rect x="215" y="180" width="40" height="60" rx="12" fill="#2f3036"/><circle cx="235" cy="125" r="68" fill="#34353b"/><g id="thr" fill="none" stroke="#f66f6f" stroke-width="7"></g><path d="M300 70 L318 92 L304 96 L322 120" fill="none" stroke="#f66f6f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" id="bolt"/></svg><div class="tl"><span class="dot"></span>Throbbing headache</div></div>
+  <div class="tile" id="t1" style="left:550px;top:440px"><svg viewBox="0 0 470 270"><g id="heat" fill="none" stroke="#f66f6f" stroke-width="5" stroke-linecap="round"></g><circle cx="235" cy="150" r="72" fill="#34353b"/><circle cx="210" cy="135" r="7" fill="#18191d"/><circle cx="260" cy="135" r="7" fill="#18191d"/><path d="M215 182 Q235 194 255 182" stroke="#18191d" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse id="ck1" cx="196" cy="163" rx="20" ry="12" fill="#f66f6f" opacity="0"/><ellipse id="ck2" cx="274" cy="163" rx="20" ry="12" fill="#f66f6f" opacity="0"/></svg><div class="tl"><span class="dot"></span>Flushing</div></div>
+  <div class="tile" id="t2" style="left:60px;top:850px"><svg viewBox="0 0 470 270"><g id="dzH"><rect x="215" y="190" width="40" height="60" rx="12" fill="#2f3036"/><circle cx="235" cy="145" r="66" fill="#34353b"/><path d="M200 132 l14 14 m0 -14 l-14 14 M256 132 l14 14 m0 -14 l-14 14" stroke="#18191d" stroke-width="5" stroke-linecap="round"/></g><ellipse cx="235" cy="58" rx="92" ry="22" fill="none" stroke="#f66f6f" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 7"/><g id="stars"></g></svg><div class="tl"><span class="dot"></span>Dizziness</div></div>
+  <div class="tile" id="t3" style="left:550px;top:850px"><svg viewBox="0 0 470 270"><path d="M115 200 A120 120 0 0 1 355 200" fill="none" stroke="#2f3036" stroke-width="22" stroke-linecap="round"/><path d="M115 200 A120 120 0 0 1 175 96" fill="none" stroke="#f66f6f" stroke-width="22" stroke-linecap="round" opacity=".85"/><line id="ndl" x1="235" y1="200" x2="235" y2="98" stroke="#f2f2f0" stroke-width="8" stroke-linecap="round"/><circle cx="235" cy="200" r="14" fill="#f2f2f0"/><text x="235" y="250" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#8e9097">BP</text><g id="dnA"><path d="M392 60 V120 M374 104 L392 124 L410 104" fill="none" stroke="#f66f6f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="tl" style="font-size:34px"><span class="dot"></span>Postural hypotension</div></div>
+ </div>
+ <div class="panel" id="tol" style="top:440px;height:340px">
+  <div class="abs" style="left:40px;top:30px;font:600 26px Poppins;letter-spacing:5px;color:#f66f6f"><span class="dot" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#f66f6f;margin-right:12px"></span>TOLERANCE</div>
+  <div class="abs" style="left:40px;top:70px;font:700 44px Poppins">With continuous use</div>
+  <div class="abs" style="right:40px;top:36px;font:600 24px Poppins;letter-spacing:3px;color:#8e9097">EFFECT ↓</div>
+  <svg class="abs" style="left:0;top:0" width="960" height="340"><g id="bars"></g><path id="trend" d="" fill="none" stroke="#f66f6f" stroke-width="4" stroke-dasharray="10 9" opacity=".8"/></svg>
+ </div>
+ <div class="panel" id="sil" style="top:820px;height:560px;border-color:#f66f6f88">
+  <div class="abs" style="left:40px;top:30px;display:flex;align-items:center;gap:16px;font:700 38px Poppins;color:#f66f6f"><svg width="46" height="42" viewBox="0 0 46 42"><path d="M23 3 L43 39 H3 Z" fill="none" stroke="#f66f6f" stroke-width="5" stroke-linejoin="round"/><path d="M23 16 V26" stroke="#f66f6f" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="32.5" r="3" fill="#f66f6f"/></svg>NEVER WITH SILDENAFIL</div>
+  <div id="pG" class="abs" style="top:110px;width:220px;height:92px;border-radius:46px;background:linear-gradient(90deg,#f4f4f2 50%,#2cd2bf 50%);display:flex;align-items:center;justify-content:center;font:700 32px Poppins;color:#111;box-shadow:0 0 30px #2cd2bf55">GTN</div>
+  <div id="pS" class="abs" style="top:110px;width:300px;height:92px;border-radius:46px;background:linear-gradient(90deg,#9aa1ff,#6c72e6);display:flex;align-items:center;justify-content:center;font:700 30px Poppins;color:#fff;box-shadow:0 0 30px #7f87fb55">SILDENAFIL</div>
+  <svg class="abs" style="left:0;top:0;overflow:visible" width="960" height="560">
+   <defs><linearGradient id="bpG" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="900" y2="0"><stop offset=".42" stop-color="#2cd2bf"/><stop offset=".52" stop-color="#f66f6f"/></linearGradient></defs>
+   <circle id="burst" cx="480" cy="156" r="10" fill="#fff" opacity="0" style="filter:blur(6px)"/>
+   <circle id="shock" cx="480" cy="156" r="10" fill="none" stroke="#f66f6f" stroke-width="8" opacity="0"/>
+   <line x1="70" y1="270" x2="70" y2="520" stroke="#2f3036" stroke-width="4"/><line x1="70" y1="520" x2="900" y2="520" stroke="#2f3036" stroke-width="4"/>
+   <text x="88" y="296" font-family="Poppins" font-weight="700" font-size="26" fill="#8e9097">BP</text>
+   <path id="bpl" d="M80 340 L150 340 L165 312 L180 360 L195 340 L270 340 L285 312 L300 360 L315 340 L400 340 L415 312 L430 360 L445 340 C 520 340 540 360 580 420 C 620 480 650 500 720 502 L 900 502" fill="none" stroke="url(#bpG)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div id="hypT" class="abs" style="left:470px;top:300px;height:62px;padding:0 28px;border-radius:31px;background:#2a1517;border:3px solid #f66f6f;color:#f66f6f;font:700 28px Poppins;letter-spacing:3px;display:flex;align-items:center;opacity:0">SEVERE HYPOTENSION</div>
+ </div>
+</div>
+
+<!-- ============ SCENE 4 : RECAP ============ -->
+<div class="scene" id="s4">
+ <div class="lbl" style="top:252px">DRUG OF THE DAY · RECAP</div>
+ <div class="ttl" style="top:296px;font-size:80px;color:#2cd2bf">Glyceryl trinitrate</div>
+ <div class="row" id="r0" style="top:470px"><div class="n">1</div><div class="k">Mechanism</div><div class="v teal">NO → ↑ cGMP</div></div>
+ <div class="row" id="r1" style="top:598px"><div class="n">2</div><div class="k">Action</div><div class="v teal">Vasodilator</div></div>
+ <div class="row" id="r2" style="top:726px"><div class="n">3</div><div class="k">Use</div><div class="v teal">Angina</div></div>
+ <div class="row" id="r3" style="top:854px"><div class="n">4</div><div class="k">ADR</div><div class="v coral">Headache</div></div>
+ <div class="row" id="r4" style="top:982px"><div class="n">5</div><div class="k">Avoid with</div><div class="v coral">Sildenafil</div></div>
+ <div class="btn" id="b0" style="left:60px;border:3px solid #2cd2bf;color:#2cd2bf">SAVE FOR EXAMS</div>
+ <div class="btn" id="b1" style="left:555px;background:#2cd2bf;color:#0f1112">PHARMDAILY.IN</div>
+</div>
+
+<div id="vig"></div>
+<div id="hdr"><div id="logo"><i></i></div><div id="wm">PharmDaily</div></div>
+<div id="prog"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div>
+<div id="cap"></div>
+
+<script>
+const CFG = window.CFG || {SC:[[0,6.6],[6.6,16.9],[16.9,23],[23,31.9],[31.9,34.4]],CAP:[],T:34.4};
+const SC = CFG.SC, CAP = CFG.CAP;
+const $ = id => document.getElementById(id);
+const cl = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+const P = (t,a,d) => cl((t-a)/d);
+const L = (a,b,x) => a+(b-a)*x;
+const eo = x => 1-Math.pow(1-x,3);
+const eio = x => x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eb = x => {const c1=1.9,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const C = i => CAP[i] ? CAP[i][0] : 0;
+const NS = 'http://www.w3.org/2000/svg';
+function mk(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function st(el,o,tf){if(typeof el==='string')el=$(el);if(o!==null&&o!==undefined)el.style.opacity=o;if(tf!==undefined)el.style.transform=tf}
+function pop(el,t,a,d=.38,dy=30){const p=P(t,a,d);st(el,eo(Math.min(1,p*1.6)),`translateY(${(1-eo(p))*dy}px) scale(${L(.86,1,eb(p))})`);return p}
+
+/* ---- build dynamic pieces ---- */
+const parts=[]; const vp=[$('v1'),$('v2'),$('v3')];
+for(let i=0;i<24;i++) parts.push(mk('circle',{r:i%3?5:7,fill:'#5ff0de',filter:'url(#gl)',opacity:0},$('parts')));
+const wv=[$('w1'),$('w2'),$('w3')]; wv.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.dataset.l=l});
+const bubs=[]; for(let i=0;i<12;i++) bubs.push(mk('circle',{r:3+i%3*2,fill:'none',stroke:'#ffffff',"stroke-width":2,opacity:0},$('bub')));
+const tpath=$('tp'), tlen=tpath.getTotalLength();
+const rbc=[]; for(let i=0;i<13;i++) rbc.push(mk('ellipse',{rx:17,ry:9,fill:i%2?'#e0505f':'#c8414f'},$('rbc')));
+const cnl=[]; for(let i=0;i<4;i++) cnl.push(mk('line',{x1:124,x2:124,y1:610+i*170,y2:610+i*170,opacity:0},$('cnl')));
+const spikes=[]; for(let i=0;i<8;i++){const a=i/8*Math.PI*2-Math.PI/2, r1=205, r2=265; const x1=540+Math.cos(a)*r1,y1=650+Math.sin(a)*r1*0.92,x2=540+Math.cos(a)*r2,y2=650+Math.sin(a)*r2*0.92; const mx=(x1+x2)/2+Math.sin(a)*18,my=(y1+y2)/2-Math.cos(a)*18; spikes.push(mk('path',{d:`M${x1} ${y1} L${mx} ${my} L${(x1+x2)/2-Math.sin(a)*12} ${(y1+y2)/2+Math.cos(a)*12} L${x2} ${y2}`},$('spikes')))}
+const thr=[]; for(let i=0;i<3;i++) thr.push(mk('circle',{cx:292,cy:92,r:20},$('thr')));
+const heat=[]; for(let i=0;i<3;i++) heat.push(mk('path',{d:`M${195+i*40} 70 q -10 -12 0 -24 q 10 -12 0 -24`},$('heat')));
+const stars=[]; for(let i=0;i<3;i++){const g=mk('polygon',{points:'0,-14 4,-4 14,-4 6,3 9,13 0,7 -9,13 -6,3 -14,-4 -4,-4',fill:'#f66f6f'},$('stars'));stars.push(g)}
+const BH=[175,138,106,80,58,40], bars=[];
+for(let i=0;i<6;i++){const x=110+i*135; const g=mk('g',{opacity:0},$('bars')); mk('rect',{x:x,y:300-BH[i],width:70,height:BH[i],rx:12,fill:i<2?'#2cd2bf':(i<4?'#2a9f93':'#3e6f6a')},g); mk('rect',{x:x+15,y:306,width:40,height:18,rx:9,fill:'#e8e8e6'},g); bars.push(g)}
+$('trend').setAttribute('d',BH.map((h,i)=>`${i?'L':'M'}${145+i*135} ${300-h-18}`).join(' '));
+const trendL=$('trend').getTotalLength();
+const bpl=$('bpl'), bpL=bpl.getTotalLength(); bpl.style.strokeDasharray=bpL;
+
+function capHTML(s){return s.replace(/\*([^*]+)\*/g,'<em>$1</em>')}
+
+function render(t){
+ /* background drift */
+ const bx=540+Math.sin(t*.35)*180, by=700+Math.cos(t*.27)*160, cx2=300+Math.cos(t*.22)*200, cy2=1300+Math.sin(t*.3)*150;
+ let tint='44,210,191'; if(t>SC[3][0]&&t<SC[3][1]) tint='246,111,111';
+ $('bg').style.background=`radial-gradient(700px circle at ${bx}px ${by}px, rgba(${tint},.07), transparent 70%), radial-gradient(800px circle at ${cx2}px ${cy2}px, rgba(255,255,255,.035), transparent 70%), linear-gradient(180deg,#141517 0%,#111214 50%,#0f1011 100%)`;
+
+ /* scenes */
+ for(let i=0;i<SC.length;i++){
+  const [a,b]=SC[i]; const fi = i===0?1:P(t,a-.15,.3); const fo = i===SC.length-1?0:P(t,b-.15,.3);
+  const o=fi*(1-fo); const el=$('s'+i); el.style.opacity=o; el.style.transform=`translateY(${(1-eo(fi))*36 - eo(fo)*20}px)`;
+  el.style.display=o>0.001?'block':'none';
+  $('prog').children[i].firstChild.style.width=(P(t,a,b-a)*100)+'%';
+ }
+
+ /* captions */
+ let cur=null; for(const c of CAP){ if(t>=c[0]-0.02 && t<c[1]) cur=c; }
+ const cp=$('cap');
+ if(cur){ if(cp.dataset.k!==cur[2]){cp.innerHTML=capHTML(cur[2]);cp.dataset.k=cur[2]}
+  const p=P(t,cur[0]-.02,.15); cp.style.opacity=eo(p)*(1-P(t,cur[1]-.08,.08)*0); cp.style.transform=`translateY(${(1-eo(p))*18}px)`;
+ } else cp.style.opacity=0;
+
+ if(t<SC[0][1]+.3) s0(t);
+ if(t>SC[1][0]-.3&&t<SC[1][1]+.3) s1(t);
+ if(t>SC[2][0]-.3&&t<SC[2][1]+.3) s2(t);
+ if(t>SC[3][0]-.3&&t<SC[3][1]+.3) s3(t);
+ if(t>SC[4][0]-.3) s4(t);
+}
+
+function s0(t){
+ /* tongue lift (stays up so the floor + veins show) */
+ const lift=cl(eio(P(t,.35,.55))-eio(P(t,1.6,.35))+eio(P(t,2.85,.45)));
+ $('tongue').setAttribute('transform',`translate(0 ${-165*lift}) translate(400 425) scale(1 ${1-.15*lift}) translate(-400 -425)`);
+ $('tUnder').setAttribute('opacity',lift);
+ /* tablet fall: on top layer, then tucked under tongue */
+ const e=eio(P(t,.3,1.15));
+ const pt=tpath.getPointAtLength(tlen*e);
+ const bob = e===0? Math.sin(t*6)*6:0;
+ const land=P(t,1.45,.25); const sq = land>0&&land<1? 1-.25*Math.sin(land*Math.PI):1;
+ const dis=P(t,3.0,2.8); const sc=(1-.8*eo(dis));
+ const tf=`translate(${pt.x} ${pt.y+bob}) rotate(${(1-e)*-150}) scale(${sc*(2-sq)} ${sc*sq})`;
+ const under = e>0.82;
+ $('tab').setAttribute('transform',tf); $('tab').setAttribute('opacity',under?0:1);
+ $('tabU').setAttribute('transform',tf); $('tabU').setAttribute('opacity',under?1-.85*dis:0);
+ $('drop').setAttribute('opacity',1-P(t,.25,.2));
+ /* fizz bubbles */
+ bubs.forEach((c,i)=>{const ph=(i*.29)%1; let u=(t-3.0)*.9-ph; if(u<0||t<3){c.setAttribute('opacity',0);return} u=u%1;
+  c.setAttribute('cx',330+Math.sin(i*1.7)*26+Math.sin(t*4+i)*4); c.setAttribute('cy',512-u*40); c.setAttribute('opacity',(1-u)*.8*(1-P(t,5.4,.6)))});
+ /* ghost heads back into the throat */
+ const g=P(t,1.75,.7); const ge=eio(g);
+ $('ghost').setAttribute('transform',`translate(${L(470,400,ge)} ${L(470,385,ge)}) scale(${L(1,.3,ge)}) rotate(${g*120})`);
+ $('ghost').setAttribute('opacity',(g>0?1:0)*(1-P(t,2.4,.3)));
+ const xp=P(t,2.3,.35); $('xmark').setAttribute('opacity',eo(Math.min(1,xp*2))*(1-P(t,2.8,.25)));
+ $('xmark').setAttribute('transform',`translate(400 385) scale(${L(.3,1,eb(xp))}) rotate(${(1-eo(xp))*-40})`);
+ /* veins glow + particles */
+ const vg=P(t,2.95,.9);
+ wv.forEach((p,i)=>{p.style.strokeDashoffset=p.dataset.l*(1-eo(P(t,2.95+i*.08,.8)));});
+ $('vglow').setAttribute('opacity',vg>0?.95:0);
+ parts.forEach((c,i)=>{const ph=(i*0.173)%1; let u=(t-3.05)*0.55-ph*0.9; if(u<0||t<3.05){c.setAttribute('opacity',0);return}
+  u=u%1; const vpath=vp[i%3]; const l=vpath.getTotalLength(); const q=vpath.getPointAtLength(l*u);
+  c.setAttribute('cx',q.x); c.setAttribute('cy',q.y+Math.sin(i+t*5)*2); c.setAttribute('opacity',Math.sin(Math.PI*u)*(1-P(t,5.6,.8)*.3));});
+ /* camera */
+ const z=eio(P(t,2.85,.75)), q=eio(P(t,3.62,.65));
+ const s=L(L(1,1.15,z),.6,q), tx=L(L(0,40,z),0,q), ty=L(L(0,-110,z),-215,q);
+ $('mw').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+ $('lab1').setAttribute('opacity',eo(P(t,1.2,.35))*(1-q)); $('lab2').setAttribute('opacity',eo(P(t,2.45,.3))*(1-P(t,2.8,.25)));
+ /* name */
+ st('nmLbl',eo(P(t,3.72,.3)));
+ const n1=eo(P(t,3.76,.45)), n2=eo(P(t,3.95,.45));
+ st('nm1',1,`translateY(${(1-n1)*150}px)`); st('nm2',1,`translateY(${(1-n2)*150}px)`);
+ pop('nmCls',t,4.95,.4,20);
+ for(let i=0;i<3;i++) pop('tg'+i,t,5.3+i*.13,.35,20);
+}
+
+function s1(t){
+ const a=SC[1][0];
+ pop('s1t',t,a,.45,30);
+ const NT=[C(5),C(6),C(7),C(8),C(9)];
+ for(let i=0;i<5;i++){
+  const p=P(t,NT[i]-.02,.38); const el=$('n'+i);
+  const glow = p>0? Math.max(0,1-P(t,NT[i]+.2,.7)):0;
+  st(el,eo(Math.min(1,p*1.6)),`translateX(${(1-eo(p))*-60}px) scale(${L(.9,1,eb(p))})`);
+  const isLast=i===4;
+  el.style.borderColor = isLast&&p>0 ? '#2cd2bf' : `rgba(44,210,191,${.25+glow*.75})`;
+  el.style.boxShadow = `0 0 ${40*glow}px rgba(44,210,191,${.45*glow})` + (isLast&&p>0?', inset 0 0 0 999px rgba(44,210,191,.10)':'');
+ }
+ /* connectors + travelling particle */
+ let pk=null;
+ for(let i=0;i<4;i++){
+  const s=NT[i+1]-.45, p=P(t,s,.42), y1=610+i*170, y2=y1+40;
+  cnl[i].setAttribute('opacity',p>0?1:0); cnl[i].setAttribute('y2',L(y1,y2,eo(p)));
+  if(p>0&&p<1) pk={x:124,y:L(y1-60,y2+60,eio(p))};
+ }
+ [$('pk'),$('pk2')].forEach(c=>{if(pk){c.setAttribute('cx',pk.x);c.setAttribute('cy',pk.y);c.setAttribute('opacity',c.id==='pk'?1:.6)}else c.setAttribute('opacity',0)});
+ /* gear spin & arrow bounce */
+ $('gear').setAttribute('transform',`translate(40 40) rotate(${t>NT[2]?(t-NT[2])*120:0})`);
+ $('upA').setAttribute('transform',`translate(0 ${t>NT[3]?-Math.abs(Math.sin((t-NT[3])*6))*6:0})`);
+ /* vessel */
+ const vin=P(t,a+.2,.5); st('ves',eo(vin)); st('vesL',eo(vin));
+ const d=eio(P(t,NT[4]+.1,1.3));
+ const w=L(52+3*Math.sin(t*9),118,d);
+ $('lum').setAttribute('x',170-w); $('lum').setAttribute('width',2*w);
+ $('wl').setAttribute('x',170-w-46); $('wr').setAttribute('x',170+w);
+ const mc=d; const r=Math.round(L(201,44,mc)),g=Math.round(L(90,170,mc)),b=Math.round(L(99,158,mc));
+ $('mfill').setAttribute('fill',`rgb(${r},${g},${b})`);
+ $('musc').setAttribute('patternTransform',`scale(1 ${L(.7,1.5,d)})`);
+ const spd=L(160,300,d);
+ rbc.forEach((e,i)=>{const y=((i*67+ (t-a)*spd)%900)-45; const x=170+Math.sin(i*2.3)*(w-24)*.75; e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('transform',`rotate(${Math.sin(i+t*2)*20} ${x} ${y})`)});
+ const ap=P(t,NT[4]+.6,.4); $('arw').setAttribute('opacity',eo(ap));
+ $('arL').setAttribute('x1',170-w+14); $('arL').setAttribute('x2',170+w-14);
+ $('ah1').setAttribute('transform',`translate(${170-w+14-120} 0)`); $('ah2').setAttribute('transform',`translate(${170+w-14-220} 0)`);
+ pop('relB',t,C(10)+.15,.4,20);
+ /* vasodilation icon */
+ const bulge=L(0,8,d); $('vIc1').setAttribute('d',`M14 12 C ${22-bulge} 30 ${22-bulge} 50 14 68`); $('vIc2').setAttribute('d',`M66 12 C ${58+bulge} 30 ${58+bulge} 50 66 68`);
+}
+
+function s2(t){
+ const a=SC[2][0];
+ const hp=P(t,C(11)-.1,.5); const ab=P(t,C(13)-.05,.6);
+ const beat = 1 + (ab<1? .07:.03)*Math.pow(Math.abs(Math.sin(t*(ab<.5?9:4.5))),3);
+ $('heart').setAttribute('transform',`translate(540 660) scale(${eb(hp)*beat*.82})`);
+ $('heart').setAttribute('opacity',eo(Math.min(1,hp*2)));
+ $('hpT').setAttribute('opacity',eo(ab));
+ $('hglow').setAttribute('opacity',(.35*hp)*(1-ab)); $('hglow').setAttribute('fill','#f66f6f');
+ pop('s2t',t,a,.45,30);
+ /* pain spikes */
+ spikes.forEach((s,i)=>{const fl=.55+.45*Math.sin(t*22+i*1.7); const o=eo(P(t,C(11)+.1+i*.03,.25))*(1-eo(ab)); s.setAttribute('opacity',o*fl);
+   const sh=Math.sin(t*30+i)*3; s.setAttribute('transform',`translate(${sh} ${-sh})`)});
+ st('painT',eo(P(t,C(11)+.25,.3))*(1-eo(ab)));
+ /* pill streak */
+ const pp=P(t,C(12),.95); const px=L(-200,465,eio(pp));
+ st('pill',pp>0&&ab<.25?1-P(t,C(13)-.15,.2):0,`translateX(${px}px) scale(${L(1,.6,P(t,C(13)-.3,.3))}) rotate(${(1-pp)*-25}deg)`);
+ /* ring shockwave */
+ const rp=P(t,C(13)-.12,.75); $('ring').setAttribute('r',L(60,420,eo(rp))); $('ring').setAttribute('opacity',rp>0&&rp<1?(1-rp):0); $('ring').setAttribute('stroke-width',L(16,2,rp));
+ /* stopwatch */
+ const sp=P(t,C(12)+.3,.35); $('sw').setAttribute('opacity',eo(sp)*(1-P(t,C(14)+.1,.3)));
+ const sweep=eio(P(t,C(13)-.1,.55))*0.85;
+ const ang=sweep*Math.PI*2; const ex=Math.sin(ang)*46, ey=-Math.cos(ang)*46;
+ $('swH').setAttribute('x2',ex); $('swH').setAttribute('y2',ey);
+ $('swArc').setAttribute('d',sweep>0?`M0 0 L0 -46 A46 46 0 ${sweep>.5?1:0} 1 ${ex} ${ey} Z`:'');
+ $('sw').setAttribute('transform',`translate(870 500) scale(${L(.6,1,eb(sp))})`);
+ /* stamp */
+ const sp2=P(t,C(13)+.45,.35);
+ st('stamp',eo(Math.min(1,sp2*2))*(1-P(t,C(14)-.1,.3)),`rotate(${L(-14,-5,eo(sp2))}deg) scale(${L(1.6,1,eo(sp2))})`);
+ /* cards */
+ pop('ca',t,C(12)+.05,.42,40); pop('cb',t,C(14),.42,40);
+ const shp=P(t,C(15),.5);
+ $('shield').setAttribute('opacity',eo(shp)*.9); $('shield').setAttribute('r',L(280,200,eo(shp)));
+ $('shield').setAttribute('stroke-dashoffset',-t*60);
+ $('cb').style.borderColor = `rgba(44,210,191,${.33+.67*Math.sin(Math.PI*shp)})`;
+ $('cb').style.boxShadow = `0 0 ${50*Math.sin(Math.PI*shp)}px rgba(44,210,191,.4)`;
+ $('shI').setAttribute('fill',`rgba(44,210,191,${.35*eo(shp)})`);
+}
+
+function s3(t){
+ const a=SC[3][0];
+ pop('s3t',t,a,.45,30);
+ const TT=[C(16)-.02, C(16)+.62, C(17)-.02, C(18)-.02];
+ for(let i=0;i<4;i++) pop('t'+i,t,TT[i],.4,40);
+ /* headache throb */
+ thr.forEach((c,i)=>{const u=((t*1.6)+i/3)%1; c.setAttribute('r',L(18,70,u)); c.setAttribute('opacity',(1-u)*(t>TT[0]?1:0))});
+ $('bolt').setAttribute('opacity',.5+.5*Math.sin(t*14));
+ /* flushing */
+ const fk=eo(P(t,TT[1]+.1,.7)); $('ck1').setAttribute('opacity',fk*(.75+.25*Math.sin(t*5))); $('ck2').setAttribute('opacity',fk*(.75+.25*Math.sin(t*5)));
+ heat.forEach((h,i)=>{const u=((t*.9)+i*.33)%1; h.setAttribute('transform',`translate(0 ${-u*30})`); h.setAttribute('opacity',fk*Math.sin(Math.PI*u))});
+ /* dizziness */
+ $('dzH').setAttribute('transform',`rotate(${Math.sin(t*3.4)*7} 235 220)`);
+ stars.forEach((s,i)=>{const an=t*3.2+i*2.094; s.setAttribute('transform',`translate(${235+Math.cos(an)*92} ${58+Math.sin(an)*22}) scale(${.8+.25*Math.sin(an)})`); s.setAttribute('opacity',.55+.45*Math.sin(an))});
+ /* BP needle */
+ const np=P(t,TT[3]+.15,.9); const na=L(10,-58,eb(np)) + Math.sin(t*7)*1.5;
+ $('ndl').setAttribute('transform',`rotate(${na} 235 200)`);
+ $('dnA').setAttribute('transform',`translate(0 ${Math.abs(Math.sin(t*5))*12})`); $('dnA').setAttribute('opacity',eo(np));
+ /* phase 2 */
+ const out=eio(P(t,C(19)-.25,.35));
+ st('grid',1-out,`translateY(${-out*80}px) scale(${1-out*.08})`);
+ $('grid').style.display = out>=1?'none':'block';
+ pop('tol',t,C(19)-.05,.4,50);
+ bars.forEach((g,i)=>{const p=P(t,C(19)+.15+i*.24,.3); g.setAttribute('opacity',eo(p)); g.setAttribute('transform',`translate(0 ${(1-eo(p))*30})`)});
+ $('trend').style.strokeDasharray=`10 9`; const tp=P(t,C(20)+.3,1.0);
+ $('trend').setAttribute('opacity',tp>0?.85:0); $('trend').style.clipPath=`inset(0 ${100-tp*100}% 0 0)`;
+ /* sildenafil */
+ pop('sil',t,C(21)-.12,.4,50);
+ const cp=eio(P(t,C(21)+.1,.6));
+ const gx=L(-240,260,cp), sx=L(960,480,cp);
+ const hit=C(21)+.7, hp=P(t,hit,.6);
+ const kb = hp>0? Math.sin(hp*Math.PI)*-40:0;
+ $('pG').style.transform=`translateX(${gx+kb}px) rotate(${hp>0?Math.sin(hp*Math.PI)*-8:0}deg)`;
+ $('pS').style.transform=`translateX(${sx-kb}px) rotate(${hp>0?Math.sin(hp*Math.PI)*8:0}deg)`;
+ const bp=P(t,hit,.45); $('burst').setAttribute('r',L(10,120,eo(bp))); $('burst').setAttribute('opacity',bp>0?(1-bp)*.9:0);
+ const sk=P(t,hit,.7); $('shock').setAttribute('r',L(20,360,eo(sk))); $('shock').setAttribute('opacity',sk>0&&sk<1?1-sk:0);
+ const shake = hp>0&&hp<1 ? Math.sin(hp*60)*14*(1-hp):0;
+ if(t>C(21)-.12+.4) $('sil').style.transform=`translateX(${shake}px)`;
+ $('sil').style.boxShadow=`0 0 ${70*(hp>0?1-hp:0)}px rgba(246,111,111,.55)`;
+ const lp=P(t,hit+.15,1.6); bpl.style.strokeDashoffset=bpL*(1-eio(lp)); bpl.setAttribute('opacity',lp>0?1:0);
+ pop('hypT',t,Math.max(C(22)+.1,hit+.6),.4,20);
+}
+
+function s4(t){
+ const a=SC[4][0];
+ for(let i=0;i<5;i++){const p=P(t,a+.12+i*.09,.35); st('r'+i,eo(p),`translateX(${(1-eo(p))*80}px)`)}
+ pop('b0',t,a+.65,.35,20); pop('b1',t,a+.75,.35,20);
+ const pulse=t>a+1.2? 1+.03*Math.sin((t-a)*7):1; $('b1').style.transform+=` scale(${pulse})`;
+}
+window.render=render;
+render(0);
+</script>
+</body></html>
