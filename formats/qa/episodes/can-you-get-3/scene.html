@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- PharmDaily Q&A reel template (built on DOTD v4 look).
+     Timing: window.CFG = {SC, CAP, G:[[scene, gapStart, gapEnd]], T} from formats/qa/build.py
+     data-in / data-out / data-rv = "seconds" | "cN(+/-x)" (caption N of the scene) | "g(+/-x)" (countdown start) | "ge" (countdown end)
+     Options: .opt.ok = correct answer (turns teal + ✓ at data-rv), .opt.no = dims at data-rv. -->
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#0b0d1b;--hdr:#12152b;--hline:#262851;--card:#12152b;--chip:#141831;--chipbd:#252945;
+--teal:#2cd2bf;--red:#f66f6f;--txt:#f2f3fa;--txt2:#e2e4f2;--mut:#959bb5;--lab:#95a5c2;--trk:#2e303e;--logo:#7f87fb}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:Poppins,'Noto Color Emoji',sans-serif;color:var(--txt)}
+.abs{position:absolute}
+#hdr{left:0;top:0;width:1080px;height:149px;background:var(--hdr);border-bottom:2px solid var(--hline)}
+#logo{left:64px;top:46px;width:62px;height:62px;border-radius:16px;background:var(--logo)}
+#logo i{position:absolute;left:14px;top:23px;width:34px;height:16px;border-radius:8px;background:#2b2f63;overflow:hidden}
+#logo i:before{content:"";position:absolute;left:0;top:0;width:17px;height:16px;background:#0b0d1b}
+#word{left:148px;top:48px;font-family:Inter,sans-serif;font-weight:700;font-size:45px;letter-spacing:-.6px;color:#f4f5fb}
+#segs{left:64px;top:196px;width:952px;height:7px;display:flex;gap:10px}
+#segs div{flex:1;background:var(--trk);border-radius:4px;overflow:hidden}
+#segs i{display:block;height:100%;width:0;background:var(--teal);border-radius:4px}
+.scene{position:absolute;inset:0;opacity:0}
+/* intro */
+.ilab{left:0;width:1080px;text-align:center;font-size:33px;font-weight:700;letter-spacing:13px;color:var(--lab)}
+.ibig{left:0;width:1080px;text-align:center;font-size:118px;font-weight:700;letter-spacing:-3px;line-height:1;color:var(--txt2)}
+.tags{left:0;width:1080px;display:flex;justify-content:center;gap:20px}
+.tag{height:64px;border:3px solid var(--teal);border-radius:32px;padding:0 28px;display:flex;align-items:center;font-size:27px;font-weight:700;letter-spacing:1.5px;color:var(--teal)}
+.tag.r{border-color:var(--red);color:var(--red)}
+.tag em{font-style:normal;font-family:'Noto Color Emoji';font-size:28px;margin-right:12px;letter-spacing:0}
+/* question */
+.slab{left:76px;top:270px;font-size:31px;font-weight:700;letter-spacing:9px;color:var(--teal)}
+.q{left:76px;top:318px;width:928px;font-size:68px;font-weight:700;letter-spacing:-2px;line-height:1.14;color:var(--txt)}
+.q b{color:var(--red);font-weight:700}
+.opt{left:76px;width:928px;height:96px;background:var(--chip);border:3px solid var(--chipbd);border-radius:26px;display:flex;align-items:center;padding:0 30px 0 22px;font-size:40px;font-weight:600;color:var(--txt2)}
+.opt .l{width:58px;height:58px;border-radius:50%;background:#22264a;color:var(--txt2);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-right:26px;flex:none}
+.opt .ck{margin-left:auto;width:58px;height:58px;border-radius:50%;background:var(--teal);opacity:0;flex:none}
+/* countdown */
+.cd{left:410px;top:1080px;width:260px;height:260px}
+.cd .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:124px;font-weight:700;color:var(--txt);letter-spacing:-3px}
+.cdl{left:0;width:1080px;top:1036px;text-align:center;font-size:28px;font-weight:700;letter-spacing:9px;color:var(--lab)}
+/* explanation chips */
+.chip{left:76px;width:928px;height:90px;background:var(--chip);border:2px solid var(--chipbd);border-radius:24px;display:flex;align-items:center;padding-left:36px;font-size:35px;font-weight:600;color:var(--txt2);white-space:nowrap}
+.chip i{width:22px;height:22px;border-radius:50%;background:var(--red);margin-right:26px;flex:none}
+.chip i.t{background:var(--teal)}
+.ar{font-family:Inter,sans-serif;font-weight:800;color:var(--teal);margin-right:6px}
+.chip span{color:var(--mut);font-weight:500;margin-left:12px}
+/* end */
+.shead{left:72px;font-size:100px;font-weight:700;letter-spacing:-3px;line-height:1.1;color:var(--txt)}
+.cbox{left:76px;width:928px;background:var(--card);border:4px solid var(--teal);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cbox .em{font-family:'Noto Color Emoji';font-size:96px;line-height:1;margin-bottom:18px}
+.cbox .cl{font-size:30px;font-weight:600;letter-spacing:7px;color:var(--lab);margin-bottom:4px}
+.cbox .ct{font-size:72px;font-weight:700;letter-spacing:-1px;color:var(--txt)}
+.cbox .ct b{color:var(--teal)}
+.btn{height:92px;border-radius:46px;display:flex;align-items:center;justify-content:center;font-size:33px;font-weight:700;letter-spacing:.3px}
+.btn.o{border:3px solid var(--teal);color:var(--teal)}
+.btn.f{background:var(--teal);color:#0b0d1b}
+.btn em{font-style:normal;font-family:'Noto Color Emoji';font-size:34px;margin-right:14px}
+.score{left:76px;width:928px;display:flex;gap:20px}
+.score div{flex:1;height:120px;border-radius:26px;background:var(--chip);border:2px solid var(--chipbd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:52px;font-weight:700;color:var(--txt2);line-height:1}
+.score div small{font-size:22px;font-weight:600;letter-spacing:3px;color:var(--mut);margin-top:8px}
+/* caption */
+#cap{position:absolute;left:540px;top:1450px;transform:translateX(-50%);background:var(--hdr);border:2px solid #282b41;border-radius:22px;padding:6px 34px 12px;font-size:58px;font-weight:700;letter-spacing:-.8px;white-space:nowrap;color:var(--txt2);opacity:0}
+#cap em{font-style:normal;color:var(--teal)}
+</style></head><body>
+<div id="hdr" class="abs"></div>
+<div id="logo" class="abs"><i></i></div>
+<div id="word" class="abs">PharmDaily</div>
+<div id="segs" class="abs"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <g id="ok"><path d="M17 30 L25 38 L41 21" fill="none" stroke="#0b0d1b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feFlood flood-color="#2cd2bf" flood-opacity=".35"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+
+<!-- 0 HOOK -->
+<div class="scene" id="s0">
+ <svg class="abs" style="left:420px;top:330px" width="240" height="240" viewBox="0 0 240 240" data-in="0" data-a="pop">
+  <g filter="url(#glow)"><circle cx="120" cy="120" r="96" fill="#12152b" stroke="#2cd2bf" stroke-width="10"/>
+  <text x="120" y="160" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="128" fill="#fdfffc">?</text></g>
+ </svg>
+ <div class="abs ilab" style="top:640px" data-in="0.1" data-a="up">PHARMA QUIZ</div>
+ <div class="abs ibig" style="top:726px;font-size:104px" data-in="c0" data-a="up">Can you get</div>
+ <div class="abs ibig" style="top:846px;font-size:150px;color:var(--teal)" data-in="c1" data-a="pop">3/3?</div>
+ <div class="abs tags" style="top:1066px" data-in="c1+0.2" data-a="up"><div class="tag r"><em>🤰</em>PREGNANCY</div><div class="tag">NSAIDs</div><div class="tag">BDS · MBBS</div></div>
+</div>
+
+<!-- 1 Q1 -->
+<div class="scene" id="s1">
+ <div class="abs slab">QUESTION 1 / 3</div>
+ <div class="abs q" data-in="0.05" data-a="up">Which antibiotic is <b>UNSAFE</b> in pregnancy?</div>
+ <div class="abs opt no" style="top:580px" data-in="c0+0.15" data-rv="c2" data-a="up"><div class="l">A</div>Penicillin</div>
+ <div class="abs opt no" style="top:692px" data-in="c0+0.35" data-rv="c2" data-a="up"><div class="l">B</div>Erythromycin</div>
+ <div class="abs opt ok" style="top:804px" data-in="c0+0.55" data-rv="c2" data-a="up"><div class="l">C</div>Tetracycline<svg class="ck" viewBox="0 0 58 58"><use href="#ok"/></svg></div>
+ <div class="abs opt no" style="top:916px" data-in="c0+0.75" data-rv="c2" data-a="up"><div class="l">D</div>Cephalexin</div>
+ <div class="abs cdl" data-in="g-0.2" data-out="ge" data-a="up">THINK FAST</div>
+ <div class="abs cd" data-cd="1" data-in="g" data-out="ge" data-a="pop"></div>
+ <div class="abs chip" style="top:1054px" data-in="c3" data-a="up"><i></i>Permanent tooth discolouration</div>
+ <div class="abs chip" style="top:1160px" data-in="c4" data-a="up"><i></i><b class="ar" style="color:var(--red)">↓</b>Fetal bone growth</div>
+ <div class="abs chip" style="top:1266px" data-in="c4+0.7" data-a="up"><i class="t"></i>Penicillins · cephalosporins<span>= safe</span></div>
+</div>
+
+<!-- 2 Q2 -->
+<div class="scene" id="s2">
+ <div class="abs slab">QUESTION 2 / 3</div>
+ <div class="abs q" data-in="0.05" data-a="up">Which drug is <b>CONTRAINDICATED</b> in pregnancy?</div>
+ <div class="abs opt no" style="top:580px" data-in="c0+0.15" data-rv="c3" data-a="up"><div class="l">A</div>Methyldopa</div>
+ <div class="abs opt no" style="top:692px" data-in="c0+0.35" data-rv="c3" data-a="up"><div class="l">B</div>Labetalol</div>
+ <div class="abs opt ok" style="top:804px" data-in="c0+0.55" data-rv="c3" data-a="up"><div class="l">C</div>Enalapril<svg class="ck" viewBox="0 0 58 58"><use href="#ok"/></svg></div>
+ <div class="abs opt no" style="top:916px" data-in="c0+0.75" data-rv="c3" data-a="up"><div class="l">D</div>Nifedipine</div>
+ <div class="abs cdl" data-in="g-0.2" data-out="ge" data-a="up">THINK FAST</div>
+ <div class="abs cd" data-cd="1" data-in="g" data-out="ge" data-a="pop"></div>
+ <div class="abs chip" style="top:1054px" data-in="c4" data-a="up"><i></i>ACE inhibitor<span>· fetotoxic in 2nd/3rd trimester</span></div>
+ <div class="abs chip" style="top:1160px" data-in="c5" data-a="up"><i></i>Fetal kidney damage · fetal death</div>
+ <div class="abs chip" style="top:1266px;font-size:33px" data-in="c6+0.6" data-a="up"><i class="t"></i>Safe: Methyldopa · Labetalol · Nifedipine</div>
+</div>
+
+<!-- 3 Q3 -->
+<div class="scene" id="s3">
+ <div class="abs slab">QUESTION 3 / 3</div>
+ <div class="abs q" data-in="0.05" data-a="up">Which is a <b>COX-2 SELECTIVE</b> inhibitor?</div>
+ <div class="abs opt no" style="top:580px" data-in="c0+0.15" data-rv="c2" data-a="up"><div class="l">A</div>Aspirin</div>
+ <div class="abs opt no" style="top:692px" data-in="c0+0.35" data-rv="c2" data-a="up"><div class="l">B</div>Diclofenac</div>
+ <div class="abs opt ok" style="top:804px" data-in="c0+0.55" data-rv="c2" data-a="up"><div class="l">C</div>Celecoxib<svg class="ck" viewBox="0 0 58 58"><use href="#ok"/></svg></div>
+ <div class="abs opt no" style="top:916px" data-in="c0+0.75" data-rv="c2" data-a="up"><div class="l">D</div>Ibuprofen</div>
+ <div class="abs cdl" data-in="g-0.2" data-out="ge" data-a="up">THINK FAST</div>
+ <div class="abs cd" data-cd="1" data-in="g" data-out="ge" data-a="pop"></div>
+ <div class="abs chip" style="top:1054px" data-in="c3" data-a="up"><i class="t"></i>Fewer GI ulcers</div>
+ <div class="abs chip" style="top:1160px" data-in="c4" data-a="up"><i></i><b class="ar" style="color:var(--red)">↑</b>Heart attack &amp; stroke risk</div>
+ <div class="abs chip" style="top:1266px" data-in="c4+0.8" data-a="up"><i class="t"></i>Diclofenac<span>= preferential, not selective</span></div>
+</div>
+
+<!-- 4 END -->
+<div class="scene" id="s4">
+ <div class="abs slab">HOW MANY DID YOU GET?</div>
+ <div class="abs score" style="top:330px" data-in="0.05" data-a="up"><div>1/3<small>KEEP GOING</small></div><div>2/3<small>ALMOST</small></div><div style="border-color:var(--teal);color:var(--teal)">3/3<small>EXAM READY</small></div></div>
+ <div class="abs cbox" style="top:500px;height:330px" data-in="c0" data-a="pop"><div class="em">💬</div><div class="cl">WANT MORE QUESTIONS?</div><div class="ct">Comment <b>“PDF”</b></div></div>
+ <div class="abs btn o" style="left:76px;top:870px;width:446px" data-in="c1" data-a="up"><em>👉</em>@pharm._daily</div>
+ <div class="abs btn f" style="left:542px;top:870px;width:462px" data-in="c1+0.1" data-a="up"><em>🌐</em>PHARMDAILY.IN</div>
+</div>
+
+<div id="cap"></div>
+<script>
+const CFG=window.CFG, SC=CFG.SC, CAP=CFG.CAP, GP=CFG.G||[];
+const capsBy=SC.map((_,i)=>CAP.filter(c=>c[3]===i));
+const gapOf=i=>GP.find(g=>g[0]===i);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=x=>1-Math.pow(1-x,3), lerp=(a,b,p)=>a+(b-a)*p;
+const eob=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function tparse(s,si){s=s.trim();let m=s.match(/^c(\d+)([+-][\d.]+)?$/);
+ if(m){const c=capsBy[si][+m[1]];return c[0]-SC[si][0]+(m[2]?parseFloat(m[2]):0)}
+ m=s.match(/^g(e)?([+-][\d.]+)?$/);
+ if(m){const g=gapOf(si);return (m[1]?g[2]:g[1])+(m[2]?parseFloat(m[2]):0)}
+ return parseFloat(s)}
+const scenes=[...document.querySelectorAll('.scene')];
+const els=scenes.map((sc,si)=>[...sc.querySelectorAll('[data-in]')].map(e=>({e,t:tparse(e.dataset.in,si),a:e.dataset.a,
+ out:e.dataset.out?tparse(e.dataset.out,si):null, rv:e.dataset.rv?tparse(e.dataset.rv,si):null, cd:!!e.dataset.cd, si})));
+// countdown ring markup
+document.querySelectorAll('[data-cd]').forEach(e=>{e.innerHTML='<svg width="260" height="260" viewBox="0 0 260 260"><circle cx="130" cy="130" r="116" fill="#12152b" stroke="#2e303e" stroke-width="14"/><circle class="arc" cx="130" cy="130" r="116" fill="none" stroke="#2cd2bf" stroke-width="14" stroke-linecap="round" transform="rotate(-90 130 130)" stroke-dasharray="729" stroke-dashoffset="0"/></svg><div class="num">3</div>'});
+const capEl=document.getElementById('cap');
+function anim(o,tt){const e=o.e;if(tt<o.t){e.style.opacity=0;return}
+ if(o.out!==null&&tt>=o.out){const q=clamp((tt-o.out)/0.2);e.style.opacity=1-q;e.style.transform=`translateY(${-q*18}px)`;return}
+ const p=clamp((tt-o.t)/(o.a==='pop'?0.35:0.3));
+ if(o.a==='up'){e.style.opacity=eo(p);e.style.transform=`translateY(${(1-eo(p))*22}px)`}
+ else if(o.a==='pop'){e.style.opacity=clamp(p*2.5);e.style.transform=`scale(${lerp(.85,1,eob(p))})`}
+ if(o.cd){const g=gapOf(o.si),L=g[2]-g[1],step=L/3,k=clamp(tt-g[1],0,L-0.001);
+  e.querySelector('.num').textContent=3-Math.floor(k/step);
+  e.querySelector('.arc').setAttribute('stroke-dashoffset',729*(k/L));
+  const f=(k%step)/step;e.querySelector('.num').style.transform=`scale(${lerp(1.18,1,eo(clamp(f*3)))})`}
+ if(o.rv!==null){const q=clamp((tt-o.rv)/0.3),ok=e.classList.contains('ok');
+  if(ok){e.style.borderColor=q>0?'#2cd2bf':'';e.style.background=q>0?`rgba(44,210,191,${.14*q})`:'';
+   const l=e.querySelector('.l');l.style.background=q>0?'#2cd2bf':'';l.style.color=q>0?'#0b0d1b':'';
+   e.style.color=q>0?'#f2f3fa':'';const ck=e.querySelector('.ck');ck.style.opacity=q;ck.style.transform=`scale(${lerp(.5,1,eob(q))})`;
+   if(q>0&&q<1)e.style.transform=`scale(${1+0.04*Math.sin(Math.PI*q)})`}
+  else e.style.opacity=Math.min(+e.style.opacity,1-0.62*q)}}
+function render(t){
+ const XF=0.3;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;
+ scenes.forEach((sc,i)=>{let op=0,dy=0;
+  if(i===si){const p=clamp((t-SC[i][0])/XF+(i===0?1:0));op=p;dy=(1-eo(p))*24}
+  else if(i===si-1){op=1-clamp((t-SC[si][0])/XF)}
+  sc.style.opacity=op;sc.style.transform=`translateY(${dy}px)`;
+  if(op>0){const tt=t-SC[i][0];els[i].forEach(o=>anim(o,tt))}});
+ document.querySelectorAll('#segs i').forEach((e,k)=>{const s=SC[k];let p=clamp((t-s[0])/(s[1]-s[0]-0.4));e.style.width=(p*100)+'%'});
+ const c=CAP.find(c=>t>=c[0]&&t<c[1]);
+ if(c){const p=clamp((t-c[0])/0.15);const k=c[0]+'';if(capEl.dataset.k!==k){capEl.innerHTML=c[2].replace(/\*([^*]+)\*/g,'<em>$1</em>');capEl.dataset.k=k}
+  capEl.style.opacity=p;capEl.style.transform=`translateX(-50%) translateY(${(1-eo(p))*10}px)`}
+ else capEl.style.opacity=0;
+}
+window.render=render;
+</script></body></html>

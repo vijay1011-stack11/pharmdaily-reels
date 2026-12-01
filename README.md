@@ -36,6 +36,7 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 ```bash
 python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> atorvastatin.mp4
 python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
+python -m formats.qa.build formats/qa/episodes/can-you-get-3
 ```
 
 Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
@@ -58,7 +59,7 @@ playwright install chromium
 - [x] `core/captions.py`: one caption-timing algorithm for phrase and word captions
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
 - [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN with a custom animated scene)
-- [ ] Q&A Quiz
+- [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [ ] Split
 - [ ] Guess the Drug
 - [ ] Wiring
