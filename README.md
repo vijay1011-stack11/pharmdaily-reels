@@ -37,6 +37,7 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> atorvastatin.mp4
 python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
 python -m formats.qa.build formats/qa/episodes/can-you-get-3
+python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
 ```
 
 Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
@@ -60,7 +61,7 @@ playwright install chromium
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
 - [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN with a custom animated scene)
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
-- [ ] Split
+- [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
 - [ ] Guess the Drug
 - [ ] Wiring
 - [ ] Blocky 3D

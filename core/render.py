@@ -72,7 +72,9 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
             browser = await p.chromium.launch(
                 executable_path=os.environ.get("CHROME_PATH") or None, args=args)
             page = await browser.new_page(viewport={"width": W, "height": H})
-            await page.add_init_script(f"window.CFG={json.dumps(cfg, ensure_ascii=False)};")
+            # __RENDER tells a scene it is being rendered, so it skips any live-preview loop
+            await page.add_init_script(
+                f"window.CFG={json.dumps(cfg, ensure_ascii=False)};window.__RENDER=true;")
             await page.goto(f"http://127.0.0.1:{port}/{scene.name}")
             await page.evaluate("document.fonts.ready")
             if await page.evaluate("'READY' in window"):

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- PharmDaily Split reel: Aspirin vs Paracetamol.
+     Timing: window.CFG = {SC, CAP, T} from formats/split/build.py
+     cs(scene, n) = start of caption n in that scene.
+     Opened directly in a browser it plays as a live preview; when rendered
+     (window.__RENDER set by core/render.py) the preview loop is skipped. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aspirin vs Paracetamol — Split Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#05060d;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{flex:none;width:1080px;height:1920px;position:relative;background:#0b0d1b;font-family:Poppins,system-ui,sans-serif;color:#f2f3fa;transform-origin:center center;overflow:hidden}
+  .hdr{position:absolute;left:0;top:0;width:100%;height:149px;background:#12152b;border-bottom:2px solid #262851;display:flex;align-items:center;gap:22px;padding-left:50px;box-sizing:border-box}
+  .logo{width:74px;height:74px;border-radius:20px;background:#7f87fb;display:flex;align-items:center;justify-content:center}
+  .logo i{width:44px;height:20px;border-radius:10px;background:#fff;transform:rotate(-35deg);display:block}
+  .word{font-family:Inter,sans-serif;font-weight:700;font-size:45px}
+  .prog{position:absolute;top:196px;left:50px;right:50px;display:flex;gap:12px}
+  .seg{flex:1;height:7px;background:#2e303e;border-radius:4px;overflow:hidden}
+  .seg b{display:block;height:100%;width:0;background:#2cd2bf}
+  .title{position:absolute;top:250px;width:100%;text-align:center}
+  .title .lab{letter-spacing:10px;font-size:30px;font-weight:600;color:#2cd2bf}
+  .title h1{margin:10px 0 0;font-size:82px;font-weight:700;line-height:1}
+  .title h1 .a{color:#f66f6f}.title h1 .p{color:#2cd2bf}.title h1 .vs{color:#959bb5;font-size:52px;margin:0 14px}
+  .panel{position:absolute;top:420px;width:495px;height:1000px;background:#12152b;border:3px solid #252945;border-radius:34px;box-sizing:border-box;padding:28px 26px;transition:opacity .35s,filter .35s,border-color .35s,transform .35s}
+  #L{left:30px}#R{right:30px}
+
+  #L.on{border-color:#f66f6f;box-shadow:0 0 50px rgba(246,111,111,.25)}
+  #R.on{border-color:#2cd2bf;box-shadow:0 0 50px rgba(44,210,191,.25)}
+  .panel.dim{opacity:.4;filter:grayscale(.7)}
+  .tag{display:inline-block;font-weight:700;font-size:40px;padding:8px 26px;border-radius:18px}
+  #L .tag{background:rgba(246,111,111,.15);color:#f66f6f}
+  #R .tag{background:rgba(44,210,191,.15);color:#2cd2bf}
+  .pt{font-size:28px;color:#959bb5;margin-top:10px}
+  svg.mouth{display:block;width:100%;height:300px;margin-top:6px}
+  .meter{margin-top:16px}
+  .meter .k{display:flex;justify-content:space-between;font-size:28px;font-weight:600;color:#95a5c2}
+  .track{height:20px;border-radius:10px;background:#2e303e;margin-top:8px;overflow:hidden}
+  .fill{height:100%;border-radius:10px;width:0}
+  .chip{margin-top:26px;background:#141831;border:2px solid #252945;border-radius:22px;padding:18px 20px;font-size:28px;line-height:1.35;font-weight:500;color:#e2e4f2;opacity:0;transform:translateY(20px);transition:opacity .4s,transform .4s}
+  .chip.show{opacity:1;transform:none}
+  #L .chip b{color:#f66f6f}#R .chip b{color:#2cd2bf}
+  .pause{position:absolute;inset:0;border-radius:31px;background:rgba(11,13,27,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .pause.show{opacity:1}
+  .pbtn{width:150px;height:150px;border-radius:50%;border:5px solid #f2f3fa;display:flex;align-items:center;justify-content:center;gap:18px}
+  .pbtn i{width:22px;height:66px;background:#f2f3fa;border-radius:6px;display:block}
+  .pause .why{font-size:64px;font-weight:700}
+  .pause .sub{font-size:28px;color:#959bb5;letter-spacing:6px}
+  .cap{position:absolute;top:1450px;left:50%;transform:translateX(-50%);background:#12152b;border:2px solid #282b41;border-radius:22px;padding:22px 40px;font-weight:700;font-size:58px;white-space:nowrap;transition:opacity .15s,transform .15s}
+  .cap em{font-style:normal;color:#2cd2bf}
+  .verdict{position:absolute;top:410px;left:20px;right:20px;height:1020px;background:#0b0d1b;opacity:0;transition:opacity .4s;pointer-events:none}
+  .verdict.show{opacity:1}
+  .vh{display:grid;grid-template-columns:330px 1fr 1fr;font-weight:700;font-size:36px;padding:0 10px 18px;border-bottom:2px solid #262851}
+  .vh .a{color:#f66f6f;text-align:center}.vh .p{color:#2cd2bf;text-align:center}
+  .vr{display:grid;grid-template-columns:330px 1fr 1fr;align-items:center;min-height:130px;padding:0 10px;border-bottom:2px solid #1b1e38;font-size:31px;opacity:0;transform:translateX(-30px);transition:opacity .35s,transform .35s}
+  .vr.show{opacity:1;transform:none}
+  .vr .k{color:#95a5c2;font-weight:600}
+  .vr .c{text-align:center;font-weight:600}
+  .y{color:#f66f6f}.n{color:#2cd2bf}
+  .btns{display:flex;gap:24px;justify-content:center;margin-top:44px;opacity:0;transition:opacity .4s}
+  .btns.show{opacity:1}
+  .btn{font-size:32px;font-weight:700;padding:20px 34px;border-radius:20px;border:3px solid #2cd2bf;color:#2cd2bf}
+  .btn.f{background:#2cd2bf;color:#0b0d1b}
+  *{transition:none!important}
+  html,body{background:#0b0d1b}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div class="hdr"><div class="logo"><i></i></div><div class="word">PharmDaily</div></div>
+  <div class="prog" id="prog"></div>
+  <div class="title"><div class="lab">TWO PATIENTS · TWO PAINKILLERS</div>
+    <h1><span class="a">Aspirin</span><span class="vs">vs</span><span class="p">Paracetamol</span></h1></div>
+
+  <!-- LEFT: ASPIRIN -->
+  <div class="panel" id="L">
+    <span class="tag">ASPIRIN</span><div class="pt">Adult · swollen, painful knee</div>
+    <svg class="mouth" viewBox="0 0 440 300">
+      <defs><radialGradient id="gl"><stop offset="0" stop-color="#f66f6f" stop-opacity=".9"/><stop offset="1" stop-color="#f66f6f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="go"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".95"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="220" cy="48" r="30" fill="#e2e4f2"/>
+      <rect x="182" y="84" width="76" height="110" rx="30" fill="#7f87fb"/>
+      <rect x="150" y="92" width="22" height="86" rx="11" fill="#7f87fb"/><rect x="268" y="92" width="22" height="86" rx="11" fill="#7f87fb"/>
+      <rect x="190" y="186" width="24" height="104" rx="12" fill="#3a3f6b"/><rect x="226" y="186" width="24" height="104" rx="12" fill="#3a3f6b"/>
+      <circle id="Lknee" cx="238" cy="240" r="40" fill="url(#gl)"/>
+      <circle id="Lgut" cx="220" cy="150" r="46" fill="url(#go)" opacity="0"/>
+      <text id="Lfire" x="296" y="165" font-size="46" opacity="0">🔥</text>
+    </svg>
+    <div class="meter"><div class="k"><span>Joint pain</span><span id="Lpv"></span></div><div class="track"><div class="fill" id="Lpain" style="background:#f6c46f"></div></div></div>
+    <div class="meter"><div class="k"><span>Stomach burn</span><span id="Lbv"></span></div><div class="track"><div class="fill" id="Lbleed" style="background:#f66f6f"></div></div></div>
+    <div class="meter"><div class="k"><span>Swelling</span><span id="Lsv"></span></div><div class="track"><div class="fill" id="Lswell" style="background:#c48cf6"></div></div></div>
+    <div class="chip" id="Lchip">Anti-inflammatory at <b>high dose</b>, but it also blocks gastric <b>COX-1</b> → ↓ protective PGs → <b>gastritis / ulcer</b>.</div>
+    <div class="pause" id="Lpause"><div class="pbtn"><i></i><i></i></div><div class="why">Why?</div><div class="sub">PAUSED</div></div>
+  </div>
+
+  <!-- RIGHT: PARACETAMOL -->
+  <div class="panel" id="R">
+    <span class="tag">PARACETAMOL</span><div class="pt">Child · viral fever (flu)</div>
+    <svg class="mouth" viewBox="0 0 440 300">
+      <defs><radialGradient id="gh"><stop offset="0" stop-color="#f66f6f" stop-opacity=".85"/><stop offset="1" stop-color="#f66f6f" stop-opacity="0"/></radialGradient></defs>
+      <circle id="Rheat" cx="190" cy="100" r="62" fill="url(#gh)"/>
+      <circle cx="190" cy="100" r="34" fill="#e2e4f2"/>
+      <rect x="160" y="140" width="60" height="84" rx="24" fill="#2cd2bf"/>
+      <rect x="166" y="218" width="20" height="72" rx="10" fill="#3a3f6b"/><rect x="194" y="218" width="20" height="72" rx="10" fill="#3a3f6b"/>
+      <rect x="306" y="40" width="30" height="200" rx="15" fill="#141831" stroke="#e2e4f2" stroke-width="4"/>
+      <circle cx="321" cy="250" r="26" fill="#f66f6f"/>
+      <rect id="Rmerc" x="314" y="60" width="14" height="180" rx="7" fill="#f66f6f"/>
+      <text id="Rtemp" x="346" y="130" font-size="30" font-weight="700" fill="#f2f3fa" font-family="Poppins">102°F</text>
+    </svg>
+    <div class="meter"><div class="k"><span>Fever</span><span id="Rpv"></span></div><div class="track"><div class="fill" id="Rpain" style="background:#f6c46f"></div></div></div>
+    <div class="meter"><div class="k"><span>Stomach burn</span><span id="Rbv"></span></div><div class="track"><div class="fill" id="Rbleed" style="background:#f66f6f"></div></div></div>
+    <div class="meter"><div class="k"><span>Body ache</span><span id="Rsv"></span></div><div class="track"><div class="fill" id="Rswell" style="background:#c48cf6"></div></div></div>
+    <div class="chip" id="Rchip">Aspirin in a child with viral fever → <b>Reye&#39;s syndrome</b> (liver + brain). <b>Paracetamol</b> is the safe choice.</div>
+    <div class="pause" id="Rpause"><div class="pbtn"><i></i><i></i></div><div class="why" style="text-align:center;font-size:56px;line-height:1.1">Aspirin<br>instead?</div><div class="sub">PAUSED</div></div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict" id="V">
+    <div class="vh"><span></span><span class="a">Aspirin</span><span class="p">Paracetamol</span></div>
+    <div class="vr"><span class="k">Anti-inflammatory</span><span class="c y">✓ high dose</span><span class="c n">✗ negligible</span></div>
+    <div class="vr"><span class="k">Antiplatelet</span><span class="c y">✓ irreversible</span><span class="c n">✗</span></div>
+    <div class="vr"><span class="k">Gastric irritation</span><span class="c y">✓ common</span><span class="c n">✗ minimal</span></div>
+    <div class="vr"><span class="k">Children</span><span class="c y">✗ Reye's</span><span class="c n">✓ safe</span></div>
+    <div class="vr"><span class="k">Overdose</span><span class="c y">Salicylism</span><span class="c n">Liver · NAPQI</span></div>
+    <div class="vr"><span class="k">Antidote</span><span class="c y">None specific</span><span class="c n">N-acetylcysteine</span></div>
+    <div class="btns" id="btns"><span class="btn">🔖 SAVE FOR EXAMS</span><span class="btn f">🌐 PHARMDAILY.IN</span></div>
+  </div>
+
+  <div class="cap" id="cap"></div>
+</div></div>
+
+<script>
+const C=window.CFG, SC=C.SC, CAP=C.CAP;
+const $=id=>document.getElementById(id);
+const prog=$('prog');SC.forEach(()=>{const s=document.createElement('div');s.className='seg';s.innerHTML='<b></b>';prog.appendChild(s)});
+const segs=[...prog.querySelectorAll('b')];
+const CB=SC.map((_,i)=>CAP.filter(c=>c[3]===i));
+const cs=(sc,i)=>CB[sc][i][0];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ramp=(t,a,b,v0,v1)=>v0+(v1-v0)*cl((t-a)/(b-a),0,1);
+const win=(t,a,b,d=.3)=>cl((t-a)/d,0,1)*cl((b-t)/d,0,1);
+const ease=x=>1-Math.pow(1-x,3);
+function fit(){if(innerWidth===1080)return;const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform=`scale(${s})`}
+fit();addEventListener('resize',fit);
+function setM(p,id,v){$(p+id).style.width=(v*100)+'%';$(p+id.charAt(0)+'v').textContent=v<.15?'low':v<.5?'mild':'high'}
+function render(t){
+  const S=i=>SC[i][0], E=i=>SC[i][1];
+  SC.forEach(([a,b],i)=>segs[i].style.width=(cl((t-a)/(b-a),0,1)*100)+'%');
+  const intro=ease(cl(t/0.4,0,1));
+  const Lon=(t>=S(1)&&t<E(1))||(t>=S(3)&&t<E(3)), Ron=(t>=S(2)&&t<E(2))||(t>=S(4)&&t<E(4));
+  $('L').className='panel'+(Lon?' on':''); $('R').className='panel'+(Ron?' on':'');
+  $('L').style.opacity=intro*(1-.6*win(t,S(4),E(4)));
+  $('R').style.opacity=intro*(1-.6*win(t,S(1),E(1)));
+  $('L').style.filter=`grayscale(${.7*win(t,S(4),E(4))})`; $('R').style.filter=`grayscale(${.7*win(t,S(1),E(1))})`;
+  $('Lpause').style.opacity=win(t,S(2),S(3),.25); $('Rpause').style.opacity=win(t,S(3),S(4),.25);
+  const Lp=t>=S(2)&&t<S(3);
+  const lc=ease(cl((t-cs(3,0)-.3)/.4,0,1)), rc=ease(cl((t-cs(4,0)-.3)/.4,0,1));
+  $('Lchip').style.opacity=lc; $('Lchip').style.transform=`translateY(${20*(1-lc)}px)`;
+  $('Rchip').style.opacity=rc; $('Rchip').style.transform=`translateY(${20*(1-rc)}px)`;
+  // left visuals
+  const kp=ramp(t,cs(1,3),cs(1,4)+.9,.9,.25), sw=ramp(t,cs(1,3),cs(1,4)+.9,.85,.35), gb=ramp(t,cs(1,5),cs(1,6)+.8,.05,.85);
+  setM('L','pain',kp);setM('L','swell',sw);setM('L','bleed',gb);
+  const pulse=1+.06*Math.sin(t*3.6*Math.PI);
+  $('Lknee').setAttribute('r',((18+44*sw)*(sw>.5?pulse:1)).toFixed(1));
+  $('Lgut').setAttribute('opacity',gb.toFixed(2));$('Lgut').setAttribute('r',(46*(gb>.5&&!Lp?pulse:1)).toFixed(1));
+  $('Lfire').setAttribute('opacity',cl((gb-.4)*2,0,1).toFixed(2));
+  // right visuals
+  const fv=ramp(t,cs(2,2),cs(2,2)+1.2,.9,.2), ac=ramp(t,cs(2,2),cs(2,2)+1.2,.8,.3);
+  setM('R','pain',fv);setM('R','swell',ac);setM('R','bleed',.05);
+  $('Rheat').setAttribute('opacity',(fv*(fv>.5?pulse:1)).toFixed(2));
+  const h=180*ramp(t,cs(2,2),cs(2,2)+1.2,1,.35);$('Rmerc').setAttribute('y',(240-h).toFixed(1));$('Rmerc').setAttribute('height',h.toFixed(1));
+  $('Rtemp').textContent=Math.round(ramp(t,cs(2,2),cs(2,2)+1.2,102,99))+'°F';
+  // verdict
+  $('V').style.opacity=cl((t-S(5))/.35,0,1);
+  const rowAt=[1,2,3,4,6,8];
+  document.querySelectorAll('.vr').forEach((r,i)=>{const p=ease(cl((t-cs(5,rowAt[i]))/.35,0,1));r.style.opacity=p;r.style.transform=`translateX(${-30*(1-p)}px)`});
+  $('btns').style.opacity=cl((t-cs(5,9))/.35,0,1);
+  // caption
+  const c=CAP.find(x=>t>=x[0]&&t<x[1]);const el=$('cap');
+  if(c){el.innerHTML=c[2].replace(/\*(.+?)\*/g,'<em>$1</em>');const p=cl((t-c[0])/.15,0,1);el.style.opacity=p;el.style.transform=`translateX(-50%) translateY(${14*(1-p)}px)`}
+  else el.style.opacity=0;
+}
+window.render=render;
+if(!window.__RENDER){const t0=performance.now();(function f(n){render(((n-t0)/1000)%C.T);requestAnimationFrame(f)})(t0)}
+</script>
+</body>
+</html>
