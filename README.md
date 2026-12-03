@@ -4,7 +4,7 @@ Code-driven pipeline that turns a short pharmacology script into a narrated, cap
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
 
-> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (see [Roadmap](#roadmap)).
+> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (4 of 7 done) (see [Roadmap](#roadmap)).
 
 ## How it works
 
@@ -38,6 +38,7 @@ python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> at
 python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
 python -m formats.qa.build formats/qa/episodes/can-you-get-3
 python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
+python -m formats.gtd.build formats/gtd/episodes/atropine
 ```
 
 Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
@@ -62,7 +63,7 @@ playwright install chromium
 - [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN with a custom animated scene)
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
-- [ ] Guess the Drug
+- [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
 - [ ] Wiring
 - [ ] Blocky 3D
 - [ ] Case File
