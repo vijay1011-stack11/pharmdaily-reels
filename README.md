@@ -4,7 +4,7 @@ Code-driven pipeline that turns a short pharmacology script into a narrated, cap
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
 
-> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (4 of 7 done) (see [Roadmap](#roadmap)).
+> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (5 of 7 done) (see [Roadmap](#roadmap)).
 
 ## How it works
 
@@ -39,6 +39,7 @@ python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quic
 python -m formats.qa.build formats/qa/episodes/can-you-get-3
 python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
 python -m formats.gtd.build formats/gtd/episodes/atropine
+python -m formats.wiring.build formats/wiring/episodes/general-vs-local
 ```
 
 Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
@@ -64,7 +65,7 @@ playwright install chromium
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
 - [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
-- [ ] Wiring
+- [x] Wiring: `formats/wiring` (general vs local anaesthesia as an animated blueprint)
 - [ ] Blocky 3D
 - [ ] Case File
 - [ ] Scripts as YAML instead of Python lists
