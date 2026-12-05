@@ -1,0 +1,9 @@
+{
+  "name": "pharmdaily-blocky-scenes",
+  "private": true,
+  "description": "Three.js and font dependencies for the Blocky 3D reel scenes (served locally by core/render.py)",
+  "dependencies": {
+    "three": "^0.170.0",
+    "@fontsource/lilita-one": "^5.1.0"
+  }
+}
