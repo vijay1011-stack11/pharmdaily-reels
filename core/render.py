@@ -62,10 +62,10 @@ def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS) -> list[str]:
 
 
 async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
-                  stills: list[float] | None, webgl: bool, fps: int) -> None:
+                  stills: list[float] | None, webgl: bool, fps: int, root: Path) -> None:
     from playwright.async_api import async_playwright
 
-    srv, port = serve(scene.parent)
+    srv, port = serve(root)
     args = ["--force-device-scale-factor=1"] + (WEBGL_ARGS if webgl else [])
     try:
         async with async_playwright() as p:
@@ -75,7 +75,7 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
             # __RENDER tells a scene it is being rendered, so it skips any live-preview loop
             await page.add_init_script(
                 f"window.CFG={json.dumps(cfg, ensure_ascii=False)};window.__RENDER=true;")
-            await page.goto(f"http://127.0.0.1:{port}/{scene.name}")
+            await page.goto(f"http://127.0.0.1:{port}/{scene.relative_to(root).as_posix()}")
             await page.evaluate("document.fonts.ready")
             if await page.evaluate("'READY' in window"):
                 await page.wait_for_function("window.READY === true", timeout=60000)
@@ -111,14 +111,18 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
 
 def render(scene: str | Path, out: str | Path = "out.mp4", *,
            cfg: str | Path | None = None, audio: str | Path | None = None,
-           stills: list[float] | None = None, webgl: bool = False, fps: int = FPS) -> None:
-    """Render `scene` to `out`. cfg.json and vo.wav default to the scene's folder."""
+           stills: list[float] | None = None, webgl: bool = False, fps: int = FPS,
+           root: str | Path | None = None) -> None:
+    """Render `scene` to `out`. cfg.json and vo.wav default to the scene's folder.
+    `root` is the folder served over HTTP (default: the scene's folder); set it higher
+    when the scene loads shared files from a parent, e.g. ../../node_modules."""
     scene = Path(scene).resolve()
     cfg_path = Path(cfg) if cfg else scene.parent / "cfg.json"
     audio = Path(audio) if audio else scene.parent / "vo.wav"
     data = json.loads(cfg_path.read_text(encoding="utf-8"))
     asyncio.run(_render(scene, data, audio, Path(out).resolve(),
-                        stills=stills, webgl=webgl, fps=fps))
+                        stills=stills, webgl=webgl, fps=fps,
+                        root=Path(root).resolve() if root else scene.parent))
 
 
 def main(argv=None) -> None:
@@ -130,8 +134,9 @@ def main(argv=None) -> None:
     ap.add_argument("--stills", help="comma-separated times; saves PNGs instead of a video")
     ap.add_argument("--webgl", action="store_true", help="enable WebGL (Three.js scenes)")
     ap.add_argument("--fps", type=int, default=FPS)
+    ap.add_argument("--root", help="folder to serve (default: the scene's folder)")
     a = ap.parse_args(argv)
-    render(a.scene, a.out, cfg=a.cfg, audio=a.audio, webgl=a.webgl, fps=a.fps,
+    render(a.scene, a.out, cfg=a.cfg, audio=a.audio, webgl=a.webgl, fps=a.fps, root=a.root,
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 
 
