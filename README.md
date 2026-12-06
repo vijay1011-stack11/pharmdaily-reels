@@ -4,7 +4,7 @@ Code-driven pipeline that turns a short pharmacology script into a narrated, cap
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
 
-> **Status:** work in progress. Seven reel formats work today. They are being moved onto one shared core one format at a time (6 of 7 done) (see [Roadmap](#roadmap)).
+> **Status:** work in progress. All seven reel formats now run on one shared core (see [Roadmap](#roadmap)).
 
 ## How it works
 
@@ -41,6 +41,7 @@ python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
 python -m formats.gtd.build formats/gtd/episodes/atropine
 python -m formats.wiring.build formats/wiring/episodes/general-vs-local
 python -m formats.blocky.build formats/blocky/episodes/grapefruit         # needs: cd formats/blocky && npm install
+python -m formats.blocky.build formats/blocky/episodes/case-file-01
 ```
 
 Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
@@ -68,7 +69,7 @@ playwright install chromium
 - [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
 - [x] Wiring: `formats/wiring` (general vs local anaesthesia as an animated blueprint)
 - [x] Blocky 3D: `formats/blocky` (grapefruit + CYP3A4 story, Three.js via `npm install`, WebGL render)
-- [ ] Case File
+- [x] Case File: `formats/blocky/episodes/case-file-01` (reuses the Blocky pipeline with its own pacing: silent MCQ timer, answer left for the comments)
 - [ ] Scripts as YAML instead of Python lists
 - [ ] Single CLI: `python -m reels build dotd scripts/amlodipine.yaml`
 - [ ] Shared cover generator
