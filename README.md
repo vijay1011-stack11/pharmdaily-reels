@@ -36,6 +36,7 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 ```bash
 python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> atorvastatin.mp4
 python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
+python -m formats.dotd.build formats/dotd/episodes/vancomycin            # -> vancomycin.mp4 (41.8 s)
 python -m formats.qa.build formats/qa/episodes/can-you-get-3
 python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
 python -m formats.gtd.build formats/gtd/episodes/atropine
@@ -63,7 +64,7 @@ playwright install chromium
 - [x] `core/voice.py`: shared TTS wrapper and pronunciation overrides
 - [x] `core/captions.py`: one caption-timing algorithm for phrase and word captions
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
-- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN with a custom animated scene)
+- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN and Vancomycin with custom animated scenes; episodes can override pacing in `script.py`)
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
 - [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
