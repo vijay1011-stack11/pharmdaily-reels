@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<!-- PharmDaily DOTD: Vancomycin, custom animated scene (hook-style: red man syndrome -> guess -> reveal).
+     Timing: window.CFG = {SC, CAP, T} from formats/dotd/build.py. cue(scene, n) = start of caption n in that scene. -->
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0a0b0e;font-family:Poppins,'Noto Color Emoji',sans-serif;color:#f2f3fa}
+#stage{position:absolute;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);opacity:.5}
+#grain{position:absolute;inset:-60px;opacity:.06;mix-blend-mode:screen;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.65) 100%);pointer-events:none}
+#hdr{position:absolute;left:0;top:0;width:1080px;height:149px;background:#111216;border-bottom:2px solid #22242b;display:flex;align-items:center;padding-left:52px;gap:22px;z-index:50}
+#logo{width:76px;height:76px;border-radius:20px;background:#7f87fb;display:flex;align-items:center;justify-content:center}
+#logo i{display:block;width:44px;height:20px;border-radius:10px;background:linear-gradient(90deg,#fff 50%,#d9dcff 50%);transform:rotate(-35deg)}
+#wm{font-family:Inter;font-weight:700;font-size:45px;letter-spacing:-.5px}
+#prog{position:absolute;left:52px;right:52px;top:196px;height:7px;display:flex;gap:10px;z-index:50}
+#prog div{flex:1;background:#2b2d35;border-radius:4px;overflow:hidden}
+#prog div i{display:block;height:100%;width:0;background:#2cd2bf}
+.scene{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.lab{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:30px;letter-spacing:9px;color:#2cd2bf}
+.h1{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:96px;line-height:1.05;letter-spacing:-1px}
+.sub{position:absolute;left:0;right:0;text-align:center;font-weight:500;font-size:36px;color:#959bb5}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;background:#15171d;border:2px solid #272a33;border-radius:999px;padding:14px 28px 14px 22px;font-weight:600;font-size:36px;color:#e2e4f2;white-space:nowrap;opacity:0}
+.chip b{width:16px;height:16px;border-radius:50%;background:#f66f6f;box-shadow:0 0 14px #f66f6f}
+.chip.t b{background:#2cd2bf;box-shadow:0 0 14px #2cd2bf}
+.k{color:#2cd2bf}.r{color:#f66f6f}
+#cap{position:absolute;left:0;right:0;top:1450px;display:flex;justify-content:center;z-index:60}
+#capbox{background:#121318;border:2px solid #2a2c35;border-radius:22px;padding:18px 38px;font-weight:700;font-size:58px;line-height:1.15;text-align:center;max-width:980px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#capbox .k{color:#2cd2bf}
+svg{position:absolute;left:0;top:0;overflow:visible}
+/* uses */
+.ucard{position:absolute;left:70px;width:940px;height:164px;border-radius:30px;background:#131419;border:2px solid #262932;display:flex;align-items:center;gap:30px;padding:0 30px;opacity:0}
+.ucard .ic{width:108px;height:108px;border-radius:26px;background:#1a1d25;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none}
+.ucard .tt{font-weight:700;font-size:44px;line-height:1.1}
+.ucard .ss{font-weight:500;font-size:31px;color:#959bb5;margin-top:6px}
+.ucard .ss span{opacity:.25;transition:none}
+.ucard .ok{position:absolute;right:28px;top:50%;width:58px;height:58px;margin-top:-29px;border-radius:50%;background:#2cd2bf;color:#06201d;font-weight:800;font-size:36px;display:flex;align-items:center;justify-content:center;opacity:0}
+/* adr labels */
+.al{position:absolute;width:300px;background:#141519;border:2px solid #2a2c35;border-radius:22px;padding:14px 20px;opacity:0}
+.al .t{font-weight:700;font-size:33px;line-height:1.15;color:#f2f3fa;display:flex;align-items:center;gap:12px}
+.al .t b{flex:none;width:14px;height:14px;border-radius:50%;background:#f66f6f;box-shadow:0 0 12px #f66f6f}
+.al .s{font-weight:500;font-size:26px;color:#959bb5;margin-top:4px;padding-left:26px}
+.al .ln{opacity:0}
+/* recap */
+.row{position:absolute;left:90px;width:900px;height:108px;border-radius:24px;background:#131419;border:2px solid #262932;display:flex;align-items:center;padding:0 30px;gap:24px;opacity:0}
+.row .n{width:56px;height:56px;border-radius:16px;background:#1d2a2c;color:#2cd2bf;font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center}
+.row .a{font-weight:600;font-size:36px;color:#f2f3fa;flex:1}
+.row .v{font-weight:700;font-size:36px;color:#f66f6f}
+.btn{position:absolute;height:96px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:32px;letter-spacing:3px;opacity:0}
+</style></head><body>
+<div id="stage">
+ <div id="bg">
+  <div class="glow" id="g1" style="width:900px;height:900px;background:#1b3b3a;left:-300px;top:300px"></div>
+  <div class="glow" id="g2" style="width:800px;height:800px;background:#2a1d33;left:500px;top:1000px"></div>
+  <div class="glow" id="g3" style="width:700px;height:700px;background:#3a1418;left:200px;top:500px;opacity:0"></div>
+ </div>
+
+ <!-- SCENE 0: HOOK -->
+ <div class="scene" id="s0">
+  <div class="lab" style="top:262px">DRUG OF THE DAY</div>
+  <svg id="sv0" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div class="chip" id="c0a" style="left:740px;top:430px"><b></b>🔥 Flushing</div>
+  <div class="chip" id="c0b" style="left:740px;top:530px"><b></b>🥶 Chills</div>
+  <div class="chip" id="c0c" style="left:740px;top:630px"><b></b>🔴 Red rash</div>
+  <div class="chip" id="c0d" style="left:300px;top:450px"><b></b>⚡ Fast IV drip</div>
+  <div id="rms" style="position:absolute;left:0;right:0;top:1220px;display:flex;justify-content:center;opacity:0">
+   <div style="background:#1a0e10;border:3px solid #f66f6f;border-radius:28px;padding:18px 40px;font-weight:800;font-size:76px;color:#ff6b6b;letter-spacing:1px;box-shadow:0 0 60px rgba(246,111,111,.45),inset 0 0 30px rgba(246,111,111,.15)">RED MAN SYNDROME</div>
+  </div>
+  <div id="gd" style="position:absolute;inset:0;opacity:0">
+   <div style="position:absolute;inset:0;background:rgba(8,9,12,.82)"></div>
+   <svg id="ring" width="1080" height="1920"><circle cx="540" cy="820" r="230" fill="none" stroke="#22252d" stroke-width="14"/><circle id="ringp" cx="540" cy="820" r="230" fill="none" stroke="#2cd2bf" stroke-width="14" stroke-linecap="round" transform="rotate(-90 540 820)" stroke-dasharray="1445" stroke-dashoffset="1445"/></svg>
+   <div id="qm" style="position:absolute;left:0;right:0;top:600px;text-align:center;font-weight:800;font-size:360px;line-height:440px;color:#2cd2bf;text-shadow:0 0 80px rgba(44,210,191,.6)">?</div>
+   <div class="lab" style="top:1110px;font-size:58px;letter-spacing:14px;color:#fff">GUESS THE DRUG</div>
+  </div>
+ </div>
+
+ <!-- SCENE 1: REVEAL -->
+ <div class="scene" id="s1">
+  <div class="lab" style="top:262px">IT'S…</div>
+  <div id="bagwrap" style="position:absolute;left:290px;top:320px;width:500px;height:640px;perspective:1400px">
+   <div id="bag3d" style="position:absolute;inset:0;transform-style:preserve-3d"><svg id="sv1" width="500" height="640" viewBox="0 0 500 640"></svg></div>
+  </div>
+  <svg id="burst" width="1080" height="1920"></svg>
+  <div class="h1" id="vname" style="top:985px;font-size:124px"></div>
+  <div class="sub" id="vcls" style="top:1145px;color:#2cd2bf;font-size:50px;font-weight:600;opacity:0">Glycopeptide antibiotic</div>
+  <div class="sub" id="vsave" style="top:1225px;color:#e2e4f2;font-size:40px;opacity:0">Save this reel for your <span class="k" style="font-weight:700">exam</span></div>
+  <div id="vtags" style="position:absolute;left:0;right:0;top:1300px;display:flex;justify-content:center;gap:18px">
+   <div class="tg" style="opacity:0;border:2px solid #2cd2bf;color:#2cd2bf;border-radius:999px;padding:8px 24px;font-weight:600;font-size:28px;letter-spacing:3px">GRAM +VE</div>
+   <div class="tg" style="opacity:0;border:2px solid #2cd2bf;color:#2cd2bf;border-radius:999px;padding:8px 24px;font-weight:600;font-size:28px;letter-spacing:3px">MRSA</div>
+   <div class="tg" style="opacity:0;border:2px solid #2cd2bf;color:#2cd2bf;border-radius:999px;padding:8px 24px;font-weight:600;font-size:28px;letter-spacing:3px">CELL WALL</div>
+  </div>
+ </div>
+
+ <!-- SCENE 2: MECHANISM -->
+ <div class="scene" id="s2">
+  <div class="lab" style="top:250px">1 / 3 · MECHANISM</div>
+  <div class="h1" style="top:292px;font-size:84px">Cell wall blocker</div>
+  <canvas id="cv2" width="1080" height="760" style="position:absolute;left:0;top:410px"></canvas>
+  <div class="chip" id="m0" style="left:60px;top:1190px"><b></b>🔗 Binds D-Ala-D-Ala</div>
+  <div class="chip" id="m1" style="left:60px;top:1290px"><b></b>🧱 Blocks assembly</div>
+  <div class="chip" id="m2" style="left:560px;top:1290px"><b></b>✂️ No cross-links</div>
+ </div>
+
+ <!-- SCENE 3: USES -->
+ <div class="scene" id="s3">
+  <div class="lab" style="top:250px">2 / 3 · USES</div>
+  <div class="h1" style="top:292px;font-size:84px">Where it's used</div>
+  <div class="ucard" id="u0" style="top:430px"><div class="ic">🦠</div><div><div class="tt">Serious MRSA infections</div><div class="ss">Methicillin-resistant <i>S. aureus</i></div></div><div class="ok">✓</div></div>
+  <div class="ucard" id="u1" style="top:614px"><div class="ic">🫁</div><div><div class="tt">Penicillin-resistant pneumococcus</div><div class="ss">Resistant pneumococcal infections</div></div><div class="ok">✓</div></div>
+  <div class="ucard" id="u2" style="top:798px"><div class="ic">❤️</div><div><div class="tt">Enterococcal endocarditis</div><div class="ss"><span id="u2a">+ Gentamicin combination</span></div></div><div class="ok">✓</div></div>
+  <div class="ucard" id="u3" style="top:982px"><div class="ic">🏥</div><div><div class="tt">Surgical prophylaxis</div><div class="ss"><span id="u3a">Penicillin allergy</span> · <span id="u3b">High-MRSA settings</span></div></div><div class="ok">✓</div></div>
+  <div class="ucard" id="u4" style="top:1166px"><div class="ic">💊</div><div><div class="tt">Oral → <i>C. difficile</i> colitis</div><div class="ss">Pseudomembranous enterocolitis</div></div><div class="ok">✓</div></div>
+ </div>
+
+ <!-- SCENE 4: ADR -->
+ <div class="scene" id="s4">
+  <div class="lab" style="top:250px">3 / 3 · ADVERSE EFFECTS</div>
+  <div class="h1" style="top:292px;font-size:84px">Watch out for</div>
+  <svg id="sv4" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div class="al" id="a_skin" style="left:740px;top:470px"><div class="t"><b></b>Rash · Urticaria</div><div class="s">Skin</div></div>
+  <div class="al" id="a_gut" style="left:740px;top:880px"><div class="t"><b></b>GI effects</div><div class="s"><span id="g1t">Abdominal pain</span><br><span id="g2t">Diarrhoea</span><br><span id="g3t"><i>C. diff</i> colitis</span></div></div>
+  <div class="al" id="a_ear" style="left:40px;top:430px"><div class="t"><b></b>Ototoxicity</div><div class="s">Nerve deafness</div></div>
+  <div class="al" id="a_kid" style="left:740px;top:690px"><div class="t"><b></b>Nephrotoxicity</div><div class="s">Kidney damage</div></div>
+  <div class="al" id="a_vein" style="left:40px;top:930px"><div class="t"><b></b>Thrombo&shy;phlebitis</div><div class="s">Injection site</div></div>
+  <div class="al" id="a_liv" style="left:40px;top:680px"><div class="t"><b></b>Liver damage</div><div class="s">Rare</div></div>
+  <div id="amg" style="position:absolute;left:0;right:0;top:1160px;display:flex;justify-content:center;opacity:0"><div style="background:#1d1710;border:2px solid #f5b84b;border-radius:999px;padding:12px 30px;font-weight:700;font-size:34px;color:#f5b84b">⚠️ Ear + kidney toxicity ↑ with aminoglycosides</div></div>
+  <div id="rms2" style="position:absolute;left:0;right:0;top:1270px;display:flex;justify-content:center;opacity:0"><div style="background:#1a0e10;border:3px solid #f66f6f;border-radius:999px;padding:12px 34px;font-weight:800;font-size:44px;color:#ff6b6b;box-shadow:0 0 40px rgba(246,111,111,.45)">🔥 Red man syndrome · fast IV</div></div>
+ </div>
+
+ <!-- SCENE 5: RECAP -->
+ <div class="scene" id="s5">
+  <div class="lab" style="top:262px">DRUG OF THE DAY · RECAP</div>
+  <div class="h1" style="top:310px;font-size:112px;color:#2cd2bf">Vancomycin</div>
+  <div class="row" id="r0" style="top:490px"><div class="n">1</div><div class="a">Target</div><div class="v">D-Ala-D-Ala</div></div>
+  <div class="row" id="r1" style="top:618px"><div class="n">2</div><div class="a">Key use</div><div class="v">MRSA</div></div>
+  <div class="row" id="r2" style="top:746px"><div class="n">3</div><div class="a">Fast IV</div><div class="v">Red man syndrome</div></div>
+  <div class="row" id="r3" style="top:874px"><div class="n">4</div><div class="a">Toxicity</div><div class="v">Ear + Kidney</div></div>
+  <div class="row" id="r4" style="top:1002px"><div class="n">5</div><div class="a">Renal failure</div><div class="v">Reduce dose</div></div>
+  <div class="btn" id="b0" style="left:90px;width:430px;top:1190px;border:3px solid #2cd2bf;color:#2cd2bf">🔖 SAVE FOR EXAMS</div>
+  <div class="btn" id="b1" style="left:560px;width:430px;top:1190px;background:#2cd2bf;color:#06201d">➕ @PHARM._DAILY</div>
+ </div>
+
+ <canvas id="grain" width="600" height="1067" style="width:1200px;height:2134px"></canvas>
+ <div id="vig"></div>
+ <div id="hdr"><div id="logo"><i></i></div><div id="wm">PharmDaily</div></div>
+ <div id="prog"></div>
+ <div id="cap"><div id="capbox"></div></div>
+</div>
+<script>
+const C=window.CFG, SC=C.SC, NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const P=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eb=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const caps=SC.map((_,i)=>C.CAP.filter(c=>c[3]===i));
+const cue=(s,i)=>caps[s][Math.min(i,caps[s].length-1)][0];
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+// progress segments
+SC.forEach(()=>{const d=document.createElement('div');d.appendChild(document.createElement('i'));$('prog').appendChild(d)});
+// grain
+const gctx=$('grain').getContext('2d');const gimgs=[];
+for(let f=0;f<4;f++){const id=gctx.createImageData(600,1067);const r=rnd(77+f*31);for(let i=0;i<id.data.length;i+=4){const v=r()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}gimgs.push(id)}
+
+/* ---------- SCENE 0 SVG ---------- */
+(function(){
+ const R=rnd(9);let blot='';
+ for(let i=0;i<34;i++){const x=440+R()*330,y=900+R()*230,r=7+R()*13;blot+=`<circle class="bl" cx="${x}" cy="${y}" r="${r}" fill="#ff1f3d" opacity="0"/>`}
+ for(let i=0;i<10;i++){const x=520+R()*160,y=700+R()*130,r=5+R()*8;blot+=`<circle class="bl" cx="${x}" cy="${y}" r="${r}" fill="#ff1f3d" opacity="0"/>`}
+ const body=`<circle cx="600" cy="770" r="105"/><rect x="562" y="850" width="76" height="90" rx="20"/>
+  <path d="M400 1070 Q400 945 525 925 L675 925 Q800 945 800 1070 L815 1420 L385 1420 Z"/>
+  <path d="M405 1010 Q368 1140 392 1290 L466 1290 Q456 1140 468 1040 Z"/>`;
+ $('sv0').innerHTML=`<defs>
+  <linearGradient id="bagG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f3b"/><stop offset="1" stop-color="#1b1e26"/></linearGradient>
+  <linearGradient id="flushG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4458" stop-opacity=".55"/><stop offset=".82" stop-color="#ff4458" stop-opacity=".38"/><stop offset="1" stop-color="#ff4458" stop-opacity="0"/></linearGradient>
+  <clipPath id="bodyClip">${body}</clipPath>
+  <filter id="blur6"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="gl"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <line x1="150" y1="380" x2="150" y2="1420" stroke="#3a3e4a" stroke-width="9" stroke-linecap="round"/>
+ <line x1="95" y1="392" x2="205" y2="392" stroke="#3a3e4a" stroke-width="9" stroke-linecap="round"/>
+ <path d="M150 392 L150 420" stroke="#5a5f6c" stroke-width="4"/>
+ <rect x="82" y="420" width="136" height="230" rx="28" fill="url(#bagG)" stroke="rgba(255,255,255,.4)" stroke-width="3"/>
+ <clipPath id="bagC"><rect x="84" y="422" width="132" height="226" rx="27"/></clipPath>
+ <rect id="fl0" clip-path="url(#bagC)" x="80" y="470" width="140" height="200" fill="rgba(190,215,255,.22)"/>
+ <rect x="102" y="500" width="96" height="70" rx="10" fill="#e9ecf5"/>
+ <text x="150" y="553" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="48" fill="#0a0b0e">?</text>
+ <rect x="140" y="650" width="20" height="26" fill="rgba(255,255,255,.35)"/>
+ <rect x="128" y="676" width="44" height="96" rx="12" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.4)" stroke-width="3"/>
+ <rect x="131" y="740" width="38" height="29" rx="8" fill="rgba(190,215,255,.25)"/>
+ <g id="drops"></g>
+ <g id="spd" opacity="0"><line x1="196" y1="690" x2="236" y2="690" stroke="#2cd2bf" stroke-width="5" stroke-linecap="round"/><line x1="196" y1="720" x2="250" y2="720" stroke="#2cd2bf" stroke-width="5" stroke-linecap="round"/><line x1="196" y1="750" x2="236" y2="750" stroke="#2cd2bf" stroke-width="5" stroke-linecap="round"/></g>
+ <path id="tube" d="M150 772 C150 1000 190 1210 300 1215 C360 1218 400 1200 428 1190" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/>
+ <path id="tubeF" d="M150 772 C150 1000 190 1210 300 1215 C360 1218 400 1200 428 1190" fill="none" stroke="#bcd4ff" stroke-width="6" stroke-dasharray="14 34" opacity=".55"/>
+ <g id="pat">
+  <g fill="none" stroke="#3a4152" stroke-width="10">${body}</g>
+  <g fill="url(#skin)">${body}</g>
+  <path d="M545 925 L600 1000 L655 925" fill="none" stroke="#3a4152" stroke-width="5"/>
+  <g clip-path="url(#bodyClip)"><rect id="flush" x="360" y="660" width="480" height="0" fill="url(#flushG)"/><g filter="url(#blur6)">${blot}</g></g>
+  <path id="br1" d="M548 735 L582 745" stroke="#c9cede" stroke-width="7" stroke-linecap="round"/>
+  <path id="br2" d="M652 735 L618 745" stroke="#c9cede" stroke-width="7" stroke-linecap="round"/>
+  <path d="M550 770 Q565 782 580 770" fill="none" stroke="#c9cede" stroke-width="6" stroke-linecap="round"/>
+  <path d="M620 770 Q635 782 650 770" fill="none" stroke="#c9cede" stroke-width="6" stroke-linecap="round"/>
+  <path id="mouth" d="M580 830 Q600 818 620 830" fill="none" stroke="#c9cede" stroke-width="6" stroke-linecap="round"/>
+  <rect x="414" y="1176" width="34" height="24" rx="5" fill="#e9ecf5" opacity=".85"/>
+  <g id="shiv" opacity="0" stroke="#9fd8ff" stroke-width="5" fill="none" stroke-linecap="round">
+   <path d="M360 960 q-14 20 0 40"/><path d="M335 950 q-18 30 0 60"/><path d="M840 960 q14 20 0 40"/><path d="M865 950 q18 30 0 60"/></g>
+  <g id="heat" opacity="0" stroke="#ff6b6b" stroke-width="6" fill="none" stroke-linecap="round">
+   <path d="M540 640 q12 -18 0 -36 q-12 -18 0 -36"/><path d="M600 625 q12 -18 0 -36 q-12 -18 0 -36"/><path d="M660 640 q12 -18 0 -36 q-12 -18 0 -36"/></g>
+ </g>`;
+ let d='';for(let i=0;i<4;i++)d+=`<circle class="dp" cx="150" cy="690" r="6" fill="#d9e6ff"/>`;$('drops').innerHTML=d;
+})();
+
+/* ---------- SCENE 1 SVG (bag) ---------- */
+(function(){
+ let bub='';const R=rnd(5);for(let i=0;i<14;i++)bub+=`<circle class="bb" data-x="${110+R()*280}" data-s="${R()}" r="${3+R()*6}" fill="#bff7ee" opacity=".5"/>`;
+ $('sv1').innerHTML=`<defs>
+  <linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+  <linearGradient id="fl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2cd2bf" stop-opacity=".55"/><stop offset="1" stop-color="#127a70" stop-opacity=".75"/></linearGradient>
+  <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="bc1"><path d="M90 80 Q90 50 120 50 L380 50 Q410 50 410 80 L410 500 Q410 560 350 570 L150 570 Q90 560 90 500 Z"/></clipPath>
+  <filter id="gl1"><feGaussianBlur stdDeviation="22"/></filter>
+ </defs>
+ <ellipse cx="250" cy="330" rx="230" ry="300" fill="#2cd2bf" opacity=".16" filter="url(#gl1)"/>
+ <circle cx="250" cy="28" r="18" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6"/>
+ <g clip-path="url(#bc1)"><rect x="80" y="130" width="340" height="460" fill="url(#fl1)"/>${bub}<rect id="sweep" x="-200" y="0" width="160" height="640" fill="url(#sw)" transform="skewX(-18)"/></g>
+ <path d="M90 80 Q90 50 120 50 L380 50 Q410 50 410 80 L410 500 Q410 560 350 570 L150 570 Q90 560 90 500 Z" fill="url(#bg1)" stroke="rgba(255,255,255,.55)" stroke-width="4"/>
+ <rect x="130" y="210" width="240" height="190" rx="18" fill="#f4f6fb"/>
+ <rect x="130" y="210" width="240" height="44" rx="18" fill="#2cd2bf"/><rect x="130" y="236" width="240" height="18" fill="#2cd2bf"/>
+ <text x="250" y="242" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="22" letter-spacing="4" fill="#06201d">IV INFUSION</text>
+ <text x="250" y="310" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="31" fill="#0a0b0e">VANCOMYCIN</text>
+ <text x="250" y="352" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="24" fill="#4a4f5e">Glycopeptide · 1 g</text>
+ <text x="250" y="384" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="18" fill="#7a8090">Infuse slowly</text>
+ <rect x="225" y="570" width="50" height="50" rx="8" fill="rgba(255,255,255,.25)" stroke="rgba(255,255,255,.5)" stroke-width="3"/>`;
+ let b='';const R2=rnd(3);for(let i=0;i<28;i++){const a=i/28*Math.PI*2+R2()*.2;b+=`<circle class="bp" data-a="${a}" data-v="${260+R2()*260}" r="${4+R2()*7}" fill="${i%3?'#2cd2bf':'#ffffff'}"/>`}
+ $('burst').innerHTML=b;
+ $('vname').innerHTML=[...'Vancomycin'].map(c=>`<span style="display:inline-block;opacity:0">${c}</span>`).join('');
+})();
+
+/* ---------- SCENE 4 SVG (body) ---------- */
+(function(){
+ const body=`<circle cx="540" cy="470" r="62"/><rect x="514" y="520" width="52" height="60" rx="16"/>
+  <path d="M420 600 Q420 565 470 560 L610 560 Q660 565 660 600 L650 860 Q645 905 610 910 L470 910 Q435 905 430 860 Z"/>
+  <path d="M424 590 Q395 600 388 650 L360 860 Q356 900 378 905 Q398 905 402 870 L432 680 Z"/>
+  <path d="M656 590 Q685 600 692 650 L720 860 Q724 900 702 905 Q682 905 678 870 L648 680 Z"/>
+  <path d="M470 900 L536 900 L528 1330 Q526 1360 500 1360 Q478 1360 476 1330 Z"/>
+  <path d="M544 900 L610 900 L604 1330 Q602 1360 580 1360 Q554 1360 552 1330 Z"/>`;
+ const R=rnd(21);let bl='';for(let i=0;i<40;i++){const x=440+R()*200,y=590+R()*280;bl+=`<circle class="sb" cx="${x}" cy="${y}" r="${5+R()*9}" fill="#ff3b4f" opacity="0"/>`}
+ $('sv4').innerHTML=`<defs>
+  <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252a35"/><stop offset="1" stop-color="#181b22"/></linearGradient>
+  <linearGradient id="fl4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4458" stop-opacity=".6"/><stop offset=".85" stop-color="#ff4458" stop-opacity=".45"/><stop offset="1" stop-color="#ff4458" stop-opacity="0"/></linearGradient>
+  <clipPath id="bc4">${body}</clipPath>
+  <filter id="b4"><feGaussianBlur stdDeviation="3.5"/></filter>
+  <filter id="g4" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g fill="none" stroke="#353b4b" stroke-width="9">${body}</g><g fill="url(#bd)">${body}</g>
+ <g clip-path="url(#bc4)"><rect id="fl4r" x="340" y="400" width="400" height="0" fill="url(#fl4)"/><g filter="url(#b4)">${bl}</g></g>
+ <g id="org">
+  <path id="o_ear" d="M476 450 q-16 2 -16 22 q0 20 16 22" fill="#3a4152" stroke="#566079" stroke-width="3"/>
+  <path id="o_liv" d="M455 680 Q470 650 540 655 Q560 660 545 690 Q520 720 470 718 Q450 712 455 680 Z" fill="#3a4152" stroke="#566079" stroke-width="3"/>
+  <path id="o_kid" d="M585 720 q22 -6 26 22 q4 28 -18 34 q-10 2 -8 -14 q2 -12 -6 -18 q-8 -6 6 -24 Z" fill="#3a4152" stroke="#566079" stroke-width="3"/>
+  <path id="o_kid2" d="M495 720 q-22 -6 -26 22 q-4 28 18 34 q10 2 8 -14 q-2 -12 6 -18 q8 -6 -6 -24 Z" fill="#3a4152" stroke="#566079" stroke-width="3" opacity=".8"/>
+  <path id="o_gut" d="M480 800 q30 -14 60 0 q30 14 60 0 M480 830 q30 14 60 0 q30 -14 60 0 M480 860 q30 -14 60 0 q30 14 60 0" fill="none" stroke="#566079" stroke-width="9" stroke-linecap="round"/>
+  <path id="o_vein" d="M408 650 Q392 740 378 860" fill="none" stroke="#566079" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <g id="lines" stroke-width="3" fill="none" stroke-dasharray="7 7"></g>
+ <g id="dots"></g>`;
+})();
+const HS={ // hotspot: [x,y, label id, anchor x,y]
+ skin:[600,620,'a_skin',740,520], gut:[600,830,'a_gut',740,940], ear:[468,472,'a_ear',340,480],
+ kid:[598,748,'a_kid',740,740], vein:[385,800,'a_vein',340,980], liv:[480,688,'a_liv',340,730]};
+(function(){let l='',d='';for(const k in HS){const h=HS[k];
+ l+=`<path id="ln_${k}" d="M${h[3]} ${h[4]} L${h[0]} ${h[1]}" stroke="#f66f6f" opacity="0"/>`;
+ d+=`<g id="dt_${k}" opacity="0"><circle cx="${h[0]}" cy="${h[1]}" r="26" fill="#f66f6f" opacity=".25" class="pr"/><circle cx="${h[0]}" cy="${h[1]}" r="11" fill="#ff6b6b" filter="url(#g4)"/></g>`}
+ $('lines').innerHTML=l;$('dots').innerHTML=d;})();
+
+/* ---------- SCENE 2 canvas ---------- */
+const cv=$('cv2'),cx=cv.getContext('2d');
+const STR=[150,370,590], BX0=70, BS=72, NB=12;
+const stems=[];for(let r=0;r<3;r++)for(let j=1;j<NB;j+=2)stems.push({r,j,x:BX0+j*BS,y:STR[r]});
+function hex(x,y,rad){cx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;cx.lineTo(x+rad*Math.cos(a),y+rad*Math.sin(a))}cx.closePath()}
+function bead(x,y,r,fill,stroke){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=fill;cx.fill();if(stroke){cx.lineWidth=3;cx.strokeStyle=stroke;cx.stroke()}}
+function clamp(x,y,s,a){ // vanco U-clamp around tip
+ cx.save();cx.translate(x,y);cx.scale(s,s);cx.globalAlpha=a;
+ cx.shadowColor='#2cd2bf';cx.shadowBlur=24;cx.strokeStyle='#2cd2bf';cx.lineWidth=9;cx.lineCap='round';
+ cx.beginPath();cx.moveTo(-24,-30);cx.lineTo(-24,10);cx.quadraticCurveTo(-24,34,0,34);cx.quadraticCurveTo(24,34,24,10);cx.lineTo(24,-30);cx.stroke();
+ cx.shadowBlur=0;cx.fillStyle='#2cd2bf';cx.beginPath();cx.arc(-24,-30,7,0,7);cx.arc(24,-30,7,0,7);cx.fill();cx.restore();
+}
+function xmark(x,y,s,a){cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.scale(s,s);cx.fillStyle='#1a0e10';cx.strokeStyle='#f66f6f';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,22,0,7);cx.fill();cx.stroke();
+ cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(-9,-9);cx.lineTo(9,9);cx.moveTo(9,-9);cx.lineTo(-9,9);cx.stroke();cx.restore()}
+function drawMech(t){
+ const s0=SC[2][0];cx.clearRect(0,0,1080,760);
+ const c0=cue(2,0),c1=cue(2,1),c3=cue(2,3),c4=cue(2,4),c5=cue(2,5);
+ const crack=P(t,c5+0.5,0.8);
+ cx.save(); if(crack>0){cx.translate(Math.sin(t*70)*3*crack,Math.cos(t*55)*2*crack)}
+ // legend
+ cx.font='600 26px Poppins';cx.textBaseline='middle';
+ const lg=P(t,s0+0.1,0.4);cx.globalAlpha=lg;
+ hex(90,40,13);cx.fillStyle='#7f87fb';cx.fill();cx.fillStyle='#959bb5';cx.fillText('Peptidoglycan',112,41);
+ bead(345,40,11,'#f5b84b');cx.fillText('D-Ala-D-Ala',366,41);
+ cx.strokeStyle='#2cd2bf';cx.lineWidth=6;cx.beginPath();cx.moveTo(580,30);cx.lineTo(580,44);cx.quadraticCurveTo(580,54,590,54);cx.quadraticCurveTo(600,54,600,44);cx.lineTo(600,30);cx.stroke();cx.fillStyle='#959bb5';cx.fillText('Vancomycin',614,41);
+ cx.globalAlpha=1;
+ // strands
+ for(let r=0;r<3;r++){const y=STR[r];
+  for(let j=0;j<NB;j++){const x=BX0+j*BS;const a=eb(P(t,s0+0.15+j*0.025+r*0.08,0.35));if(a<=0)continue;
+   if(j<NB-1&&a>0.5){cx.strokeStyle='#4a5070';cx.lineWidth=5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+BS*Math.min(1,(a-0.5)*2),y);cx.stroke()}
+   hex(x,y,22*a);cx.fillStyle=j%2?'#7f87fb':'#2f3550';cx.fill();cx.lineWidth=3;cx.strokeStyle='#9aa1ff';cx.stroke();}
+ }
+ // stems
+ stems.forEach((st,i)=>{const a=P(t,s0+0.45+i*0.02,0.3);if(a<=0)return;const {x,y}=st;
+  cx.strokeStyle='#5d6380';cx.lineWidth=4;cx.beginPath();cx.moveTo(x,y+22);cx.lineTo(x,y+22+100*a);cx.stroke();
+  [[44,'#8c92ad'],[70,'#8c92ad'],[96,'#f5b84b'],[120,'#f5b84b']].forEach(([dy,c])=>{if(dy<=22+100*a+12)bead(x,y+dy,10,c)});
+ });
+ // crosslink attempts between neighbouring stems
+ if(t>c5-0.1){stems.forEach((st,i)=>{const nx=stems[i+1];if(!nx||nx.r!==st.r)return;
+  const g=eo(P(t,c5-0.1+(i%6)*0.05,0.35));const fail=P(t,c5+0.35+(i%6)*0.05,0.25);
+  const len=(nx.x-st.x-24)*0.55*g;cx.strokeStyle=fail>0?`rgba(246,111,111,${1-fail*0.5})`:'#2cd2bf';cx.lineWidth=5;cx.setLineDash([10,8]);
+  cx.beginPath();cx.moveTo(st.x+12,st.y+70);cx.lineTo(st.x+12+len,st.y+70);cx.stroke();cx.setLineDash([]);
+  if(fail>0)xmark(st.x+12+len+18,st.y+70,eb(fail)*0.8,fail);
+ })}
+ // vancomycin clamps fly in
+ stems.forEach((st,i)=>{const ta=c0-0.05+i*0.045;const p=P(t,ta,0.5);if(p<=0)return;const e=eo(p);
+  const tx=st.x,ty=st.y+108,sx=tx+260,sy=-80;const x=sx+(tx-sx)*e,y=sy+(ty-sy)*e-Math.sin(e*Math.PI)*60;
+  clamp(x,y,1+(1-e)*0.4,Math.min(1,p*3));
+  const fl=P(t,ta+0.5,0.25);if(fl>0&&fl<1){cx.globalAlpha=1-fl;cx.strokeStyle='#bffaf2';cx.lineWidth=3;cx.beginPath();cx.arc(tx,ty,20+fl*40,0,7);cx.stroke();cx.globalAlpha=1}
+ });
+ // D-Ala-D-Ala callout
+ const ca=P(t,c1,0.3)*(1-P(t,c3+0.2,0.3));
+ if(ca>0){const st=stems[8];const x=st.x,y=st.y+108;cx.globalAlpha=ca;
+  cx.strokeStyle='#f5b84b';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,44,0,7);cx.stroke();
+  cx.beginPath();cx.moveTo(x+40,y-20);cx.lineTo(x+110,y-70);cx.stroke();
+  cx.fillStyle='#1d1710';cx.strokeStyle='#f5b84b';const w=300,bx=x+110,by=y-110;
+  cx.beginPath();cx.roundRect(bx,by,w,74,18);cx.fill();cx.stroke();
+  cx.fillStyle='#f5b84b';cx.font='700 32px Poppins';cx.fillText('D-Ala–D-Ala',bx+24,by+38);cx.globalAlpha=1}
+ // new unit blocked (assembly)
+ const ua=P(t,c3-0.2,0.6);
+ if(ua>0){const y=STR[1];const hit=c4-0.05;const pa=P(t,c3-0.2,hit-(c3-0.2));
+  let x=1150-(1150-935)*eio(pa);const bo=P(t,hit,0.45);x+=Math.sin(bo*Math.PI)*45;
+  cx.globalAlpha=Math.min(1,ua*2);
+  cx.strokeStyle='#b07a3a';cx.lineWidth=5;cx.beginPath();cx.moveTo(x+30,y);for(let k=0;k<6;k++)cx.lineTo(x+40+k*16,y+(k%2?-10:10));cx.stroke();
+  hex(x,y,22);cx.fillStyle='#7f87fb';cx.fill();cx.strokeStyle='#9aa1ff';cx.lineWidth=3;cx.stroke();
+  cx.strokeStyle='#5d6380';cx.lineWidth=4;cx.beginPath();cx.moveTo(x,y+22);cx.lineTo(x,y+122);cx.stroke();
+  bead(x,y+44,10,'#8c92ad');bead(x,y+70,10,'#8c92ad');bead(x,y+96,10,'#f5b84b');bead(x,y+120,10,'#f5b84b');
+  clamp(x,y+108,1,1);
+  cx.font='600 24px Poppins';cx.fillStyle='#b9bfd6';cx.fillText('new unit',x-20,y-46);
+  if(bo>0)xmark(902,y,eb(P(t,hit,0.3))*1.1,1);
+  cx.globalAlpha=1}
+ // cracks
+ if(crack>0){cx.strokeStyle=`rgba(246,111,111,${crack})`;cx.lineWidth=4;cx.shadowColor='#f66f6f';cx.shadowBlur=14;
+  [[260,90,300,700],[560,100,520,720],[800,80,850,700]].forEach(([x1,y1,x2,y2],k)=>{const R=rnd(k+3);cx.beginPath();cx.moveTo(x1,y1);const n=9;for(let i=1;i<=n*crack;i++){const f=i/n;cx.lineTo(x1+(x2-x1)*f+(R()-.5)*50,y1+(y2-y1)*f)}cx.stroke()});
+  cx.shadowBlur=0;}
+ cx.restore();
+}
+
+/* ---------- helpers ---------- */
+function show(el,t,at,dur=0.35,dy=30,sc=false){const p=P(t,at,dur);const e=sc?eb(p):eo(p);el.style.opacity=Math.min(1,p*1.6);el.style.transform=sc?`scale(${0.6+0.4*e})`:`translateY(${(1-e)*dy}px)`;return p}
+function setCap(t){let cur=null;for(const c of C.CAP){if(t>=c[0]&&t<c[1])cur=c}
+ const box=$('capbox');if(!cur){box.style.opacity=0;return}
+ const html=cur[2].replace(/\*(.+?)\*/g,'<span class="k">$1</span>');if(box._h!==html){box.innerHTML=html;box._h=html}
+ const p=eo(P(t,cur[0],0.15));box.style.opacity=p;box.style.transform=`translateY(${(1-p)*18}px)`}
+
+window.render=function(t){
+ const f=Math.round(t*30);
+ gctx.putImageData(gimgs[f%4],0,0);$('grain').style.transform=`translate(${(f*37%60)-30}px,${(f*53%60)-30}px)`;
+ $('g1').style.transform=`translate(${Math.sin(t*.4)*80}px,${Math.cos(t*.3)*60}px)`;
+ $('g2').style.transform=`translate(${Math.cos(t*.35)*70}px,${Math.sin(t*.25)*80}px)`;
+ // progress
+ [...$('prog').children].forEach((d,i)=>d.firstChild.style.width=(P(t,SC[i][0],SC[i][1]-SC[i][0])*100)+'%');
+ // scene alphas
+ let shake=0;
+ SC.forEach((s,i)=>{const el=$('s'+i);const a=(i===0?1:P(t,s[0]-0.15,0.3))*(i===SC.length-1?1:1-P(t,s[1]-0.15,0.3));
+  el.style.opacity=a;el.style.display=a>0?'block':'none';el.style.transform=`translateY(${(1-a)*28}px) scale(${1+(1-a)*0.02})`});
+ /* S0 */
+ if(t<SC[0][1]+0.3){
+  const c0=cue(0,0),c1=cue(0,1),c2=cue(0,2),c3=cue(0,3),c4=cue(0,4);
+  const fp=eio(P(t,c0,1.6));$('flush').setAttribute('height',fp*820);$('g3').style.opacity=fp*0.55;
+  $('heat').setAttribute('opacity',fp*(0.5+0.5*Math.sin(t*8)));$('heat').setAttribute('transform',`translate(0 ${-((t*60)%30)})`);
+  const chill=P(t,c0+0.45,0.2)*(1-P(t,c2+0.4,0.4));
+  $('pat').setAttribute('transform',`translate(${Math.sin(t*90)*4*chill} 0)`);$('shiv').setAttribute('opacity',chill*(0.6+0.4*Math.sin(t*25)));
+  document.querySelectorAll('#sv0 .bl').forEach((b,i)=>{const p=eb(P(t,c1+i*0.022,0.3));b.setAttribute('opacity',cl(p)*0.85);b.style.transformOrigin=`${b.getAttribute('cx')}px ${b.getAttribute('cy')}px`;b.style.transform=`scale(${Math.max(0,p)})`});
+  const fast=P(t,c2+0.3,0.4);const rate=1.1+fast*4.5;
+  document.querySelectorAll('#sv0 .dp').forEach((d,i)=>{const ph=((t*rate)+i/4)%1;d.setAttribute('cy',688+ph*52);d.setAttribute('opacity',ph<.9?1:0)});
+  $('spd').setAttribute('opacity',fast*(0.6+0.4*Math.sin(t*30)));$('tubeF').setAttribute('stroke-dashoffset',-t*(40+fast*260));
+  $('fl0').setAttribute('y',470+t*4+fast*20);
+  show($('c0a'),t,c0,.35,0,true);show($('c0b'),t,c0+0.45,.35,0,true);show($('c0c'),t,c1,.35,0,true);show($('c0d'),t,c2+0.25,.35,0,true);
+  const rp=P(t,c3,0.3);$('rms').style.opacity=Math.min(1,rp*2);$('rms').style.transform=`scale(${1.5-0.5*eo(rp)})`;
+  if(rp>0&&rp<1)shake=(1-rp)*14;
+  const gp=P(t,c4-0.05,0.3);$('gd').style.opacity=gp;$('qm').style.transform=`scale(${(0.5+0.5*eb(gp))*(1+0.04*Math.sin(t*9))})`;
+  $('ringp').setAttribute('stroke-dashoffset',1445*(1-P(t,c4,SC[0][1]-c4+0.15)));
+ }
+ /* S1 */
+ if(t>SC[1][0]-0.3&&t<SC[1][1]+0.3){const s=SC[1][0];
+  const e=P(t,s,0.8);const ry=(1-eb(e))*80+Math.sin(t*1.6)*6;$('bag3d').style.transform=`rotateY(${ry}deg) scale(${0.7+0.3*eo(e)}) translateY(${Math.sin(t*2)*8}px)`;
+  $('sweep').setAttribute('x',-250+P(t,s+0.5,1.1)*800);
+  document.querySelectorAll('.bb').forEach(b=>{const sd=+b.dataset.s;const ph=(t*0.35+sd)%1;b.setAttribute('cx',+b.dataset.x+Math.sin(t*3+sd*9)*6);b.setAttribute('cy',560-ph*420);});
+  const bp=P(t,s+0.25,1.0);document.querySelectorAll('.bp').forEach(b=>{const a=+b.dataset.a,v=+b.dataset.v;const d=eo(bp)*v;b.setAttribute('cx',540+Math.cos(a)*(150+d));b.setAttribute('cy',640+Math.sin(a)*(150+d));b.setAttribute('opacity',bp>0?1-bp:0)});
+  [...$('vname').children].forEach((sp,i)=>{const p=eo(P(t,cue(1,0)+0.15+i*0.035,0.35));sp.style.opacity=p;sp.style.transform=`translateY(${(1-p)*50}px)`});
+  show($('vcls'),t,cue(1,1));show($('vsave'),t,cue(1,2));
+  document.querySelectorAll('.tg').forEach((g,i)=>show(g,t,cue(1,3)+i*0.12,.3,0,true));
+ }
+ /* S2 */
+ if(t>SC[2][0]-0.3&&t<SC[2][1]+0.3){drawMech(t);show($('m0'),t,cue(2,1),.35,0,true);show($('m1'),t,cue(2,4),.35,0,true);show($('m2'),t,cue(2,5),.35,0,true)}
+ /* S3 */
+ if(t>SC[3][0]-0.3&&t<SC[3][1]+0.3){const at=[0,1,2,4,7].map(i=>cue(3,i));const ends=[at[1],at[2],at[3],at[4],SC[3][1]];
+  at.forEach((a,i)=>{const el=$('u'+i);const p=eb(P(t,a-0.05,0.45));el.style.opacity=cl(P(t,a-0.05,0.25));el.style.transform=`translateX(${(1-cl(p))*160}px) scale(${0.94+0.06*p})`;
+   const act=P(t,a,0.2)*(1-P(t,ends[i],0.3));el.style.borderColor=act>0.5?'#2cd2bf':'#262932';el.style.boxShadow=`0 0 ${50*act}px rgba(44,210,191,${0.3*act})`;
+   const ok=el.querySelector('.ok');const op=eb(P(t,a+0.35,0.3));ok.style.opacity=cl(op);ok.style.transform=`scale(${Math.max(0,op)})`});
+  [['u2a',3],['u3a',5],['u3b',6]].forEach(([id,ci])=>{const p=P(t,cue(3,ci),0.25);const e=$(id);e.style.opacity=0.25+0.75*p;e.style.color=p>0.5?'#2cd2bf':'#959bb5';e.style.fontWeight=p>0.5?600:500});
+ }
+ /* S4 */
+ if(t>SC[4][0]-0.3&&t<SC[4][1]+0.3){
+  const order=[['skin',0],['gut',1],['ear',4],['kid',5],['vein',8],['liv',9]];
+  order.forEach(([k,ci])=>{const a=cue(4,ci);const p=P(t,a,0.35);const h=HS[k];
+   const lab=$(h[2]);lab.style.opacity=cl(p*1.6);lab.style.transform=`translateY(${(1-eo(p))*24}px)`;
+   const ln=$('ln_'+k);ln.setAttribute('opacity',p);ln.setAttribute('stroke-dashoffset',-t*30);
+   const dt=$('dt_'+k);dt.setAttribute('opacity',cl(p*2));const pr=dt.querySelector('.pr');const ph=(((t-a)*1.4)%1+1)%1;pr.setAttribute('r',14+ph*30);pr.setAttribute('opacity',p>0?0.45*(1-ph):0);
+   const live=P(t,a,0.2)*(1-P(t,a+1.4,0.4));lab.style.borderColor=live>0.4?'#f66f6f':'#2a2c35';lab.style.boxShadow=`0 0 ${40*live}px rgba(246,111,111,${0.35*live})`;
+  });
+  const om={o_ear:4,o_liv:9,o_kid:5,o_kid2:5,o_gut:1,o_vein:8};
+  for(const id in om){const p=P(t,cue(4,om[id]),0.3);const el=$(id);if(id==='o_gut'||id==='o_vein')el.setAttribute('stroke',p>0.5?'#ff6b6b':'#566079');else{el.setAttribute('fill',p>0.5?'#c2414e':'#3a4152');el.setAttribute('stroke',p>0.5?'#ff8a8a':'#566079')}}
+  document.querySelectorAll('.sb').forEach((b,i)=>{const p=eb(P(t,cue(4,0)+i*0.012,0.25));b.setAttribute('opacity',cl(p)*0.8*(1-P(t,cue(4,1)+0.3,0.6)*0.7))});
+  [['g1t',1],['g2t',2],['g3t',3]].forEach(([id,ci])=>{const p=P(t,cue(4,ci),0.25);$(id).style.opacity=0.2+0.8*p;$(id).style.color=p>0.5?'#e2e4f2':'#959bb5'});
+  show($('amg'),t,cue(4,6),.35,0,true);
+  const rp=P(t,cue(4,7),0.9);$('fl4r').setAttribute('height',eio(rp)*1000);show($('rms2'),t,cue(4,7)+0.1,.35,0,true);
+ }
+ /* S5 */
+ if(t>SC[5][0]-0.3){const s=SC[5][0];[0,1,2,3,4].forEach(i=>show($('r'+i),t,s+0.15+i*0.12,.35,40));show($('b0'),t,s+0.8,.35,0,true);show($('b1'),t,s+0.95,.35,0,true);
+  $('b1').style.boxShadow=`0 0 ${30+20*Math.sin(t*6)}px rgba(44,210,191,.5)`}
+ $('stage').style.transform=shake?`translate(${Math.sin(t*120)*shake}px,${Math.cos(t*97)*shake}px)`:'';
+ setCap(t);
+};
+render(0);
+</script></body></html>
