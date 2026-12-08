@@ -1,0 +1,34 @@
+about: |
+  Q&A Quiz: "Can you get 3/3?" (pregnancy antibiotics, ACE inhibitor, COX-2).
+
+  Each question scene: question -> COUNTDOWN -> reveal "C, <drug>." -> explanation.
+  Options and chips live in scene.html.
+
+voice: "af_heart"
+speed: 1.1
+ph:
+  "ACE": "ˈeɪ sˈiː ˈiː"
+  "celecoxib": "sɛləkˈɑːksɪb"
+  "enalapril": "ɛnˈæləpɹɪl"
+  "tetracycline": "tˌɛtɹəsˈaɪkliːn"
+
+lines:
+  # 0 hook
+  - - "Can you get / [all three?|all *three?*]"
+  # 1 question 1
+  - - "Which antibiotic is / [unsafe in pregnancy?|*unsafe* in pregnancy?]"
+    - "COUNTDOWN"
+    - "[C, tetracycline.|*C. Tetracycline*]"
+    - "[It stains teeth permanently,|Stains *teeth* permanently,] / [and slows bone growth.|slows *bone growth.*]"
+  # 2 question 2
+  - - "Which drug is / [contraindicated|*contraindicated*] / in pregnancy?"
+    - "COUNTDOWN"
+    - "[C, enalapril.|*C. Enalapril*]"
+    - "[ACE inhibitors|*ACE inhibitors*] / damage fetal kidneys, / [and can cause fetal death.|can cause *fetal death.*]"
+  # 3 question 3
+  - - "[Which is a selective|Which is a *selective*] / [cox two inhibitor?|*COX-2* inhibitor?]"
+    - "COUNTDOWN"
+    - "[C, celecoxib.|*C. Celecoxib*]"
+    - "[Fewer stomach side effects,|Fewer *GI* side effects,] / [but more heart attacks and strokes.|but *↑ MI & stroke* risk.]"
+  # 4 end card
+  - - "[Comment P D F for more questions,|Comment *“PDF”* for more] / [and follow pharm daily.|Follow *@pharm._daily*]"
