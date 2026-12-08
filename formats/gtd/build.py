@@ -7,9 +7,9 @@ snapping at punctuation where Kokoro leaves a pause).
     python -m formats.gtd.build formats/gtd/episodes/atropine
     python -m formats.gtd.build formats/gtd/episodes/atropine --stills 2,6,23,26
 
-script.py:
-    SEGMENTS = [(id, [sentence, ...], pause_after), ...]
-    A sentence is "text" or ("spoken", "shown") with the same number of words.
+script.yaml:
+    segments: [[id, [sentence, ...], pause_after], ...]
+    A sentence is "text" or ["spoken", "shown"] with the same number of words.
     The countdown segment must have id "cd": its 2nd-4th sentences are "Three.",
     "Two.", "One." and their start times drive the on-screen 3-2-1.
 
@@ -22,25 +22,18 @@ cfg.json layout (window.CFG in the scene):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
 from core.captions import time_chunks
 from core.render import render
+from core.script import load
 from core.voice import Voice
 
 START = 0.15          # silence before the first word
 SENT_GAP = 0.22       # pause between sentences in a segment
 COUNTDOWN_GAP = 0.45  # slower pace for "Three. Two. One."
 SEG_LEAD = 0.10       # a segment starts this long before its first word
-
-
-def load_script(folder: Path):
-    spec = importlib.util.spec_from_file_location("script", folder / "script.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def build_voice(script, folder: Path) -> dict:
@@ -80,14 +73,14 @@ def build_voice(script, folder: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Build a Guess the Drug reel.")
-    ap.add_argument("episode", help="episode folder containing script.py and scene.html")
+    ap.add_argument("episode", help="episode folder containing script.yaml (or script.py) and scene.html")
     ap.add_argument("-o", "--out", help="output mp4 (default: <episode>/<name>.mp4)")
     ap.add_argument("--voice-only", action="store_true")
     ap.add_argument("--stills", help="comma-separated times; save PNGs instead of a video")
     a = ap.parse_args(argv)
 
     folder = Path(a.episode).resolve()
-    build_voice(load_script(folder), folder)
+    build_voice(load(folder), folder)
     if a.voice_only:
         return
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4",

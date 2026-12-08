@@ -7,8 +7,8 @@ scene 2, so editing the script retimes the drawing.
     python -m formats.wiring.build formats/wiring/episodes/general-vs-local
     python -m formats.wiring.build formats/wiring/episodes/general-vs-local --stills 1.5,8,14,24
 
-script.py:
-    LINES = [(scene, "sentence"), ...]   use [spoken|shown] for a custom caption,
+script.yaml:
+    lines: [[scene, "sentence"], ...]   use [spoken|shown] for a custom caption,
                                           e.g. "amides have [two eyes,|two i's]"
 
 cfg.json layout (the scene fetches it, or reads window.CFG):
@@ -19,12 +19,12 @@ cfg.json layout (the scene fetches it, or reads window.CFG):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
 from core.captions import parse_words, time_chunks
 from core.render import render
+from core.script import load
 from core.voice import Voice
 
 START = 0.25          # silence before the first word
@@ -32,13 +32,6 @@ SENT_GAP = 0.12       # between sentences in the same scene
 SCENE_GAP = 0.40      # between scenes
 CUT_LEAD = 0.10       # cut to a new scene this long before its first word
 END_HOLD = 1.3
-
-
-def load_script(folder: Path):
-    spec = importlib.util.spec_from_file_location("script", folder / "script.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def build_voice(script, folder: Path) -> dict:
@@ -67,14 +60,14 @@ def build_voice(script, folder: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Build a Wiring (analogy blueprint) reel.")
-    ap.add_argument("episode", help="episode folder containing script.py and scene.html")
+    ap.add_argument("episode", help="episode folder containing script.yaml (or script.py) and scene.html")
     ap.add_argument("-o", "--out", help="output mp4 (default: <episode>/<name>.mp4)")
     ap.add_argument("--voice-only", action="store_true")
     ap.add_argument("--stills", help="comma-separated times; save PNGs instead of a video")
     a = ap.parse_args(argv)
 
     folder = Path(a.episode).resolve()
-    build_voice(load_script(folder), folder)
+    build_voice(load(folder), folder)
     if a.voice_only:
         return
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4",

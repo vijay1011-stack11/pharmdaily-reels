@@ -1,0 +1,34 @@
+about: |
+  Drug of the Day: Atorvastatin (card template).
+
+  LINES = scenes -> sentences -> caption chunks.
+  A chunk is "text" (spoken and shown as-is) or ("spoken", "*shown*"),
+  where *word* is shown in teal.
+
+voice: "af_heart"
+speed: 1.0
+ph:
+  "Atorvastatin": "ətˌɔːɹvəstˈætɪn"
+  "HMGCoA": "ˈeɪtʃ ˈɛm dʒˈiː kˌoʊˈeɪ"
+  "rhabdomyolysis": "ɹˌæbdoʊmaɪˈɑːləsɪs"
+  "gemfibrozil": "dʒɛmfˈaɪbɹəzɪl"
+
+lines:
+  # 0 intro
+  - - "First-choice drug / [for high LDL cholesterol?|for high *LDL cholesterol?*]"
+    - "[Meet Atorvastatin,|Meet *Atorvastatin,*] / [a high-efficacy statin.|a high-efficacy *statin.*]"
+    - "Save this reel / [for your exam.|for your *exam.*]"
+  # 1 mechanism
+  - - "[It inhibits HMGCoA reductase,|It inhibits *HMG-CoA reductase,*] / cutting liver cholesterol synthesis."
+    - "[LDL receptors rise,|*LDL receptors* rise,] / clearing more LDL from the blood."
+    - "[LDL falls by up to fifty five percent.|LDL falls by up to *55%.*]"
+  # 2 uses
+  - - "[Uses: raised LDL|Uses: *raised LDL*] / and total cholesterol, / [and secondary prevention after M I.|and *secondary prevention* after MI.]"
+  # 3 adverse effects
+  - - "[Commonest: muscle aches.|Commonest: *muscle aches.*]"
+    - "[Rarely, rhabdomyolysis.|Rarely, *rhabdomyolysis.*]"
+    - "[Monitor liver enzymes.|Monitor *liver enzymes.*]"
+    - "[Avoid with gemfibrozil.|Avoid with *gemfibrozil.*]"
+    - "Should not be used / [during pregnancy or lactation.|during *pregnancy* or *lactation.*]"
+  # 4 recap
+  - - "[Follow pharm daily.|Follow *@pharm._daily*]"

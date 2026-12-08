@@ -1,0 +1,29 @@
+about: |
+  Drug of the Day: Glyceryl trinitrate (custom animated scene).
+
+  Same script format as the card template; scene.html in this folder is a
+  bespoke animation keyed to these captions (C(n) = start of caption n).
+
+voice: "af_heart"
+speed: 1.1
+ph: {}
+
+lines:
+  # 0 hook
+  - - "[This tablet goes under your tongue,|This tablet goes *under your tongue,*] / [not down your throat.|not down your *throat.*]"
+    - "[Here's why.|Here's *why.*]"
+    - "[Glyceryl trinitrate,|*Glyceryl trinitrate,*] / [a nitrate vasodilator.|a nitrate *vasodilator.*]"
+  # 1 mechanism
+  - - "[G T N is metabolised|GTN is metabolised] / [to nitric oxide.|to *nitric oxide.*]"
+    - "[N O binds guanyl cyclase,|NO binds *guanyl cyclase,*] / [which increases c G M P.|which increases *cGMP.*]"
+    - "[The result is vasodilation.|The result is *vasodilation:*] / [Smooth muscle relaxes.|smooth muscle *relaxes.*]"
+  # 2 uses
+  - - "[Used in angina.|Used in *angina.*]"
+    - "[Sublingual G T N|*Sublingual* GTN] / [aborts an attack fast.|aborts an attack *fast.*]"
+    - "[Long-acting forms|*Long-acting* forms] / [prevent attacks.|*prevent* attacks.]"
+  # 3 adverse effects
+  - - "[Throbbing headache, flushing,|Throbbing *headache,* *flushing,*] / [dizziness,|*dizziness,*] / [and postural hypotension.|and *postural hypotension.*]"
+    - "[Tolerance|*Tolerance*] / with continuous use."
+    - "[Never with sildenafil,|Never with *sildenafil,*] / [because it causes severe hypotension.|because it causes *severe hypotension.*]"
+  # 4 recap
+  - - "[Follow pharm daily.|Follow *@pharm._daily*]"

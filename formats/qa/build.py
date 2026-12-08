@@ -6,8 +6,10 @@ each question: three ticks, then a ding, while the scene shows a 3-2-1 ring.
     python -m formats.qa.build formats/qa/episodes/can-you-get-3
     python -m formats.qa.build formats/qa/episodes/can-you-get-3 --stills 4,9,12
 
-In script.py, put COUNTDOWN between the question and the reveal:
-    [S("Which drug ...?"), COUNTDOWN, S(("C, enalapril.", "*C. Enalapril*")), ...]
+In script.yaml, put "COUNTDOWN" between the question and the reveal:
+    - - "Which drug ...?"
+      - "COUNTDOWN"
+      - "[C, enalapril.|*C. Enalapril*]"
 
 cfg.json layout (window.CFG in the scene):
     SC  [[start, end], ...]
@@ -18,7 +20,6 @@ cfg.json layout (window.CFG in the scene):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
@@ -26,6 +27,7 @@ import numpy as np
 
 from core.captions import time_chunks
 from core.render import render
+from core.script import load, phrase_lines
 from core.voice import SR, Voice
 
 COUNTDOWN = "COUNTDOWN"   # marker used in scripts
@@ -49,14 +51,8 @@ TICK = tone([1400], 0.12, 0.28)
 DING = np.concatenate([tone([880, 1320], 0.14, 0.3), tone([1175, 1760], 0.35, 0.3)])
 
 
-def load_script(folder: Path):
-    spec = importlib.util.spec_from_file_location("script", folder / "script.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def build_voice(script, folder: Path) -> dict:
+    script.LINES = phrase_lines(script.LINES, keep=(COUNTDOWN,))
     voice = Voice(script.VOICE, speed=script.SPEED, overrides=getattr(script, "PH", {}))
     cd_len = getattr(script, "COUNTDOWN_LEN", CD_LEN)
     placed, caps, scenes, gaps = [], [], [], []
@@ -93,14 +89,14 @@ def build_voice(script, folder: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Build a Q&A quiz reel.")
-    ap.add_argument("episode", help="episode folder containing script.py and scene.html")
+    ap.add_argument("episode", help="episode folder containing script.yaml (or script.py) and scene.html")
     ap.add_argument("-o", "--out", help="output mp4 (default: <episode>/<name>.mp4)")
     ap.add_argument("--voice-only", action="store_true")
     ap.add_argument("--stills", help="comma-separated times; save PNGs instead of a video")
     a = ap.parse_args(argv)
 
     folder = Path(a.episode).resolve()
-    build_voice(load_script(folder), folder)
+    build_voice(load(folder), folder)
     if a.voice_only:
         return
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4",
