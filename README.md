@@ -45,7 +45,20 @@ python -m formats.blocky.build formats/blocky/episodes/grapefruit         # need
 python -m formats.blocky.build formats/blocky/episodes/case-file-01
 ```
 
-Each episode is a folder with `script.py` (what is said, how captions split) and `scene.html` (how it looks).
+Each episode is a folder with `script.yaml` (what is said, how captions split) and `scene.html` (how it looks).
+A phrase-level sentence is one string with chunks split by ` / `; write a chunk as `[spoken|display]` to caption it differently from how it is said:
+
+```yaml
+voice: "af_heart"
+speed: 1.1
+lines:
+  # 1 question
+  - - "Which antibiotic is / [unsafe in pregnancy?|*unsafe* in pregnancy?]"
+    - "COUNTDOWN"
+    - "[C, tetracycline.|*C. Tetracycline*]"
+```
+
+`core/script.py` loads it (an older `script.py` still works if there is no YAML).
 
 ## Requirements
 
@@ -64,14 +77,14 @@ playwright install chromium
 - [x] `core/voice.py`: shared TTS wrapper and pronunciation overrides
 - [x] `core/captions.py`: one caption-timing algorithm for phrase and word captions
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
-- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN and Vancomycin with custom animated scenes; episodes can override pacing in `script.py`)
+- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN and Vancomycin with custom animated scenes; episodes can override pacing in `script.yaml`)
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
 - [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
 - [x] Wiring: `formats/wiring` (general vs local anaesthesia as an animated blueprint)
 - [x] Blocky 3D: `formats/blocky` (grapefruit + CYP3A4 story, Three.js via `npm install`, WebGL render)
 - [x] Case File: `formats/blocky/episodes/case-file-01` (reuses the Blocky pipeline with its own pacing: silent MCQ timer, answer left for the comments)
-- [ ] Scripts as YAML instead of Python lists
+- [x] Scripts as YAML instead of Python lists (`core/script.py`)
 - [ ] Single CLI: `python -m reels build dotd scripts/amlodipine.yaml`
 - [ ] Shared cover generator
 
