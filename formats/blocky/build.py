@@ -11,10 +11,10 @@ Case File episodes use this same pipeline with their own pacing.
 Rendering uses WebGL through SwiftShader (no GPU needed), about 0.65 s per frame
 on 2 CPU cores, so a 33 s reel takes roughly 11 minutes. Use --stills to check first.
 
-script.py:
-    LINES = [(scene, "sentence"), ...]   [spoken|shown] for custom captions
-    Optional pacing: START, SENT_GAP, SCENE_GAP, SCENE_GAPS {scene: seconds after it},
-    CUT_LEAD, END_HOLD
+script.yaml:
+    lines: [[scene, "sentence"], ...]   [spoken|shown] for custom captions
+    Optional pacing: start, sent_gap, scene_gap, scene_gaps {scene: seconds after it},
+    cut_lead, end_hold
 
 cfg.json layout (window.CFG, or fetched by the scene):
     CAP   [[start, end, word, scene], ...]
@@ -24,24 +24,17 @@ cfg.json layout (window.CFG, or fetched by the scene):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
 from core.captions import parse_words, time_chunks
 from core.render import render
+from core.script import load
 from core.voice import Voice
 
 FORMAT_DIR = Path(__file__).parent.resolve()   # served root, so scenes can load ../../node_modules
 
 DEFAULTS = dict(START=0.25, SENT_GAP=0.12, SCENE_GAP=0.35, SCENE_GAPS={}, CUT_LEAD=0.08, END_HOLD=0.6)
-
-
-def load_script(folder: Path):
-    spec = importlib.util.spec_from_file_location("script", folder / "script.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def build_voice(script, folder: Path) -> dict:
@@ -75,7 +68,7 @@ def build_voice(script, folder: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Build a Blocky 3D (or Case File) reel.")
-    ap.add_argument("episode", help="episode folder containing script.py and scene.html")
+    ap.add_argument("episode", help="episode folder containing script.yaml (or script.py) and scene.html")
     ap.add_argument("-o", "--out", help="output mp4 (default: <episode>/<name>.mp4)")
     ap.add_argument("--voice-only", action="store_true")
     ap.add_argument("--stills", help="comma-separated times; save PNGs instead of a video")
@@ -84,7 +77,7 @@ def main(argv=None) -> None:
     folder = Path(a.episode).resolve()
     if not (FORMAT_DIR / "node_modules" / "three").exists():
         raise SystemExit(f"Three.js not installed. Run: cd {FORMAT_DIR} && npm install")
-    build_voice(load_script(folder), folder)
+    build_voice(load(folder), folder)
     if a.voice_only:
         return
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4", webgl=True, root=FORMAT_DIR,

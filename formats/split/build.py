@@ -14,12 +14,12 @@ cfg.json layout (window.CFG in the scene):
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 
 from core.captions import time_chunks
 from core.render import render
+from core.script import load, phrase_lines
 from core.voice import Voice
 
 FIRST_LEAD, LEAD = 0.14, 0.12
@@ -29,14 +29,8 @@ END_HOLD = 1.6       # verdict table stays up after the last word
 CAP_HOLD = 0.3
 
 
-def load_script(folder: Path):
-    spec = importlib.util.spec_from_file_location("script", folder / "script.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def build_voice(script, folder: Path) -> dict:
+    script.LINES = phrase_lines(script.LINES)
     voice = Voice(script.VOICE, speed=script.SPEED, overrides=getattr(script, "PH", {}))
     placed, caps, scenes = [], [], []
     t = 0.0
@@ -64,14 +58,14 @@ def build_voice(script, folder: Path) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Build a Split (A vs B) reel.")
-    ap.add_argument("episode", help="episode folder containing script.py and scene.html")
+    ap.add_argument("episode", help="episode folder containing script.yaml (or script.py) and scene.html")
     ap.add_argument("-o", "--out", help="output mp4 (default: <episode>/<name>.mp4)")
     ap.add_argument("--voice-only", action="store_true")
     ap.add_argument("--stills", help="comma-separated times; save PNGs instead of a video")
     a = ap.parse_args(argv)
 
     folder = Path(a.episode).resolve()
-    build_voice(load_script(folder), folder)
+    build_voice(load(folder), folder)
     if a.voice_only:
         return
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4",
