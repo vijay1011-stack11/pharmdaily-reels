@@ -5,9 +5,9 @@ Each episode is a folder with two files:
     scene.html  how it looks. Most episodes use the card template; an episode
                 can also have its own fully animated scene (see episodes/gtn).
 
-    python -m formats.dotd.build formats/dotd/episodes/atorvastatin
-    python -m formats.dotd.build formats/dotd/episodes/gtn --stills 2,9,20
-    python -m formats.dotd.build formats/dotd/episodes/gtn --voice-only
+    python -m reels build dotd atorvastatin
+    python -m reels build dotd gtn --stills 2,9,20
+    python -m reels build dotd gtn --voice-only
 
 Pacing defaults live in TIMING below; an episode's script.yaml can override any of them
 (see episodes/vancomycin).

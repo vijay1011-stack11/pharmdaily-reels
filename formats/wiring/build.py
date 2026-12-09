@@ -4,8 +4,8 @@ One big word on screen at a time (word-level captions). The scene keys its
 animations to spoken words, e.g. WT('flips', 2) = when "flips" is said in
 scene 2, so editing the script retimes the drawing.
 
-    python -m formats.wiring.build formats/wiring/episodes/general-vs-local
-    python -m formats.wiring.build formats/wiring/episodes/general-vs-local --stills 1.5,8,14,24
+    python -m reels build wiring general-vs-local
+    python -m reels build wiring general-vs-local --stills 1.5,8,14,24
 
 script.yaml:
     lines: [[scene, "sentence"], ...]   use [spoken|shown] for a custom caption,

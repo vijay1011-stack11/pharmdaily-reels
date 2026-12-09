@@ -3,8 +3,8 @@
 Same phrase-caption pipeline as Drug of the Day, with the Split reel's pacing:
 a slightly longer pause between sentences and a longer hold on the verdict.
 
-    python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
-    python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol --stills 3,9,24
+    python -m reels build split aspirin-vs-paracetamol
+    python -m reels build split aspirin-vs-paracetamol --stills 3,9,24
 
 cfg.json layout (window.CFG in the scene):
     SC  [[start, end], ...]

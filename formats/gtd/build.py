@@ -4,8 +4,8 @@ Captions are word by word: the whole sentence is shown and each word lights
 up as it is spoken, so timing is per word (core.captions with snap=0, plus
 snapping at punctuation where Kokoro leaves a pause).
 
-    python -m formats.gtd.build formats/gtd/episodes/atropine
-    python -m formats.gtd.build formats/gtd/episodes/atropine --stills 2,6,23,26
+    python -m reels build gtd atropine
+    python -m reels build gtd atropine --stills 2,6,23,26
 
 script.yaml:
     segments: [[id, [sentence, ...], pause_after], ...]
