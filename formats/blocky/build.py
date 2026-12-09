@@ -5,8 +5,8 @@ animations to spoken words with word('...'), so the 3D action follows the voice.
 Case File episodes use this same pipeline with their own pacing.
 
     cd formats/blocky && npm install        # once: three + Lilita One font
-    python -m formats.blocky.build formats/blocky/episodes/grapefruit
-    python -m formats.blocky.build formats/blocky/episodes/grapefruit --stills 2,6,12
+    python -m reels build blocky grapefruit
+    python -m reels build blocky grapefruit --stills 2,6,12
 
 Rendering uses WebGL through SwiftShader (no GPU needed), about 0.65 s per frame
 on 2 CPU cores, so a 33 s reel takes roughly 11 minutes. Use --stills to check first.

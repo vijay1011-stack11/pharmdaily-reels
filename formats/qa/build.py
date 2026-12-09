@@ -3,8 +3,8 @@
 Same phrase-caption pipeline as Drug of the Day, plus a silent countdown after
 each question: three ticks, then a ding, while the scene shows a 3-2-1 ring.
 
-    python -m formats.qa.build formats/qa/episodes/can-you-get-3
-    python -m formats.qa.build formats/qa/episodes/can-you-get-3 --stills 4,9,12
+    python -m reels build qa can-you-get-3
+    python -m reels build qa can-you-get-3 --stills 4,9,12
 
 In script.yaml, put "COUNTDOWN" between the question and the reveal:
     - - "Which drug ...?"
