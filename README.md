@@ -34,16 +34,17 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 ## Make a reel
 
 ```bash
-python -m formats.dotd.build formats/dotd/episodes/atorvastatin          # -> atorvastatin.mp4
-python -m formats.dotd.build formats/dotd/episodes/gtn --stills 5,12,26   # quick PNG check
-python -m formats.dotd.build formats/dotd/episodes/vancomycin            # -> vancomycin.mp4 (41.8 s)
-python -m formats.qa.build formats/qa/episodes/can-you-get-3
-python -m formats.split.build formats/split/episodes/aspirin-vs-paracetamol
-python -m formats.gtd.build formats/gtd/episodes/atropine
-python -m formats.wiring.build formats/wiring/episodes/general-vs-local
-python -m formats.blocky.build formats/blocky/episodes/grapefruit         # needs: cd formats/blocky && npm install
-python -m formats.blocky.build formats/blocky/episodes/case-file-01
+python -m reels list                                  # formats and episodes
+python -m reels build dotd vancomycin                 # -> formats/dotd/episodes/vancomycin/vancomycin.mp4
+python -m reels build dotd gtn --stills 5,12,26       # quick PNG check before a full render
+python -m reels build gtd atropine --voice-only       # just vo.wav + cfg.json
+python -m reels build blocky grapefruit               # needs: cd formats/blocky && npm install
+python -m reels build --all --voice-only              # every episode, about 4 minutes
+python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 ```
+
+Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`).
+Each builder still runs on its own too, e.g. `python -m formats.dotd.build <episode folder>`.
 
 Each episode is a folder with `script.yaml` (what is said, how captions split) and `scene.html` (how it looks).
 A phrase-level sentence is one string with chunks split by ` / `; write a chunk as `[spoken|display]` to caption it differently from how it is said:
@@ -85,7 +86,7 @@ playwright install chromium
 - [x] Blocky 3D: `formats/blocky` (grapefruit + CYP3A4 story, Three.js via `npm install`, WebGL render)
 - [x] Case File: `formats/blocky/episodes/case-file-01` (reuses the Blocky pipeline with its own pacing: silent MCQ timer, answer left for the comments)
 - [x] Scripts as YAML instead of Python lists (`core/script.py`)
-- [ ] Single CLI: `python -m reels build dotd scripts/amlodipine.yaml`
+- [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
 - [ ] Shared cover generator
 
 ## Content
