@@ -33,6 +33,7 @@ from core.script import load
 from core.voice import Voice
 
 FORMAT_DIR = Path(__file__).parent.resolve()   # served root, so scenes can load ../../node_modules
+RENDER_OPTS = dict(webgl=True, root=FORMAT_DIR)   # also used by `python -m reels cover`
 
 DEFAULTS = dict(START=0.25, SENT_GAP=0.12, SCENE_GAP=0.35, SCENE_GAPS={}, CUT_LEAD=0.08, END_HOLD=0.6)
 
@@ -80,7 +81,7 @@ def main(argv=None) -> None:
     build_voice(load(folder), folder)
     if a.voice_only:
         return
-    render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4", webgl=True, root=FORMAT_DIR,
+    render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4", **RENDER_OPTS,
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 
 

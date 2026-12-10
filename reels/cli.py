@@ -6,6 +6,8 @@
     python -m reels build gtd atropine --voice-only
     python -m reels build --all --voice-only          every episode (quick check, no video)
     python -m reels new dotd amlodipine --from atorvastatin
+    python -m reels cover dotd vancomycin             -> cover.png + cover_grid.png (spec in script.yaml)
+    python -m reels cover --all
 
 An episode can be given by name (looked up in formats/<format>/episodes/) or as a path.
 Everything after the episode is passed to that format's builder unchanged.
@@ -103,6 +105,27 @@ def cmd_new(a) -> None:
     print(f"next: edit script.yaml (and scene.html), then: python -m reels build {a.format} {a.name} --stills 2,8")
 
 
+def cmd_cover(a) -> None:
+    from core.cover import cover
+    from core.script import load
+
+    if a.all:
+        jobs = [(f, e) for f in formats() for e in episodes(f)]
+    elif a.format and a.episode:
+        jobs = [(a.format, resolve(a.format, a.episode))]
+    else:
+        raise SystemExit("usage: python -m reels cover <format> <episode>  (or --all)")
+    for fmt, folder in jobs:
+        spec = getattr(load(folder), "COVER", None)
+        if not spec:
+            print(f"-- {fmt}/{folder.name}: no cover: block in script.yaml, skipped")
+            continue
+        if not (folder / "cfg.json").exists():   # the frame needs voice timings
+            run(fmt, folder, ["--voice-only"])
+        opts = getattr(importlib.import_module(f"formats.{fmt}.build"), "RENDER_OPTS", {})
+        cover(folder, spec, a.out if len(jobs) == 1 else None, **opts)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m reels", description="Build PharmDaily reels.",
                                  epilog="Builder options for build: -o OUT, --voice-only, --stills T1,T2,...")
@@ -117,6 +140,12 @@ def main(argv: list[str] | None = None) -> None:
     n.add_argument("name")
     n.add_argument("--from", dest="source", help="episode to copy (default: the first one)")
 
+    c = sub.add_parser("cover", help="draw the cover image for an episode, or --all")
+    c.add_argument("format", nargs="?")
+    c.add_argument("episode", nargs="?")
+    c.add_argument("--all", action="store_true")
+    c.add_argument("-o", "--out", help="output png (default: <episode>/cover.png)")
+
     a, extra = ap.parse_known_args(argv)
     if a.cmd == "build":
         cmd_build(a, extra)
@@ -124,6 +153,8 @@ def main(argv: list[str] | None = None) -> None:
         ap.error(f"unrecognized arguments: {' '.join(extra)}")
     elif a.cmd == "list":
         cmd_list(a)
+    elif a.cmd == "cover":
+        cmd_cover(a)
     else:
         cmd_new(a)
 
