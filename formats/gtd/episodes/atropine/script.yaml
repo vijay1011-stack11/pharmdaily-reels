@@ -35,3 +35,8 @@ segments:  # [id, sentences, pause after in seconds]; a sentence can be [spoken,
   - - cta
     - ["Which clue did you get it on?", ["Comment one, two, or three.", "Comment 1, 2, or 3."], ["Follow pharmdaily.", "Follow @pharm._daily"]]
     - 1.2
+
+cover:
+  t: 1.5
+  hide: [capt, ctl]
+  # the scene's own title card is the cover; just hide captions and controls

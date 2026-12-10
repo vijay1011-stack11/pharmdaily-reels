@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import functools
 import http.server
 import json
@@ -61,10 +62,13 @@ def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS) -> list[str]:
             "-shortest", "-movflags", "+faststart", str(out)]
 
 
-async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
-                  stills: list[float] | None, webgl: bool, fps: int, root: Path) -> None:
+@contextlib.asynccontextmanager
+async def open_scene(scene: Path, cfg: dict, *, webgl: bool = False, root: Path | None = None):
+    """Open `scene` in headless Chromium, ready to draw: yields (page, fn) where fn is
+    'render' or 'renderAt'. Shared by the video renderer and core/cover.py."""
     from playwright.async_api import async_playwright
 
+    root = root or scene.parent
     srv, port = serve(root)
     args = ["--force-device-scale-factor=1"] + (WEBGL_ARGS if webgl else [])
     try:
@@ -84,29 +88,35 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
                 "typeof window.renderAt === 'function' ? 'renderAt' : ''")
             if not fn:
                 raise RuntimeError(f"{scene.name} must define window.render(t) or window.renderAt(t)")
-
-            if stills:
-                for t in stills:
-                    await page.evaluate(f"{fn}({t})")
-                    await page.screenshot(path=str(out.parent / f"still_{t}.png"))
-                print(f"{len(stills)} stills -> {out.parent}")
-                return
-
-            n = int(cfg["T"] * fps)
-            ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps), stdin=subprocess.PIPE)
-            t0 = time.time()
-            for i in range(n):
-                await page.evaluate(f"{fn}({i / fps})")   # awaits a returned Promise too
-                ff.stdin.write(await page.screenshot(type="jpeg", quality=95))
-                if i and i % (fps * 2) == 0:
-                    rate = (time.time() - t0) / i
-                    print(f"\r{i}/{n} frames, ~{rate * (n - i):.0f}s left", end="", flush=True)
-            ff.stdin.close()
-            if ff.wait() != 0:
-                raise RuntimeError("ffmpeg failed")
-            print(f"\r{n}/{n} frames in {time.time() - t0:.0f}s -> {out}")
+            yield page, fn
+            await browser.close()
     finally:
         srv.shutdown()
+
+
+async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
+                  stills: list[float] | None, webgl: bool, fps: int, root: Path) -> None:
+    async with open_scene(scene, cfg, webgl=webgl, root=root) as (page, fn):
+        if stills:
+            for t in stills:
+                await page.evaluate(f"{fn}({t})")
+                await page.screenshot(path=str(out.parent / f"still_{t}.png"))
+            print(f"{len(stills)} stills -> {out.parent}")
+            return
+
+        n = int(cfg["T"] * fps)
+        ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps), stdin=subprocess.PIPE)
+        t0 = time.time()
+        for i in range(n):
+            await page.evaluate(f"{fn}({i / fps})")   # awaits a returned Promise too
+            ff.stdin.write(await page.screenshot(type="jpeg", quality=95))
+            if i and i % (fps * 2) == 0:
+                rate = (time.time() - t0) / i
+                print(f"\r{i}/{n} frames, ~{rate * (n - i):.0f}s left", end="", flush=True)
+        ff.stdin.close()
+        if ff.wait() != 0:
+            raise RuntimeError("ffmpeg failed")
+        print(f"\r{n}/{n} frames in {time.time() - t0:.0f}s -> {out}")
 
 
 def render(scene: str | Path, out: str | Path = "out.mp4", *,

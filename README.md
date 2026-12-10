@@ -41,6 +41,8 @@ python -m reels build gtd atropine --voice-only       # just vo.wav + cfg.json
 python -m reels build blocky grapefruit               # needs: cd formats/blocky && npm install
 python -m reels build --all --voice-only              # every episode, about 4 minutes
 python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
+python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
+python -m reels cover --all
 ```
 
 Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`).
@@ -60,6 +62,19 @@ lines:
 ```
 
 `core/script.py` loads it (an older `script.py` still works if there is no YAML).
+
+The cover is described in the same file and drawn by `core/cover.py` from one frame of the reel:
+
+```yaml
+cover:
+  t: 4.3                            # frame to draw
+  hide: [cap, prog]                 # element ids to hide
+  title: "Which drug<br>causes *this?*"
+  badge: DRUG OF THE DAY
+  style: {top: 1385}                # presets: card, blueprint
+```
+
+`cover_grid.png` is the 3:4 crop Instagram shows on the profile grid, to check the title isn't cut off.
 
 ## Requirements
 
@@ -87,7 +102,7 @@ playwright install chromium
 - [x] Case File: `formats/blocky/episodes/case-file-01` (reuses the Blocky pipeline with its own pacing: silent MCQ timer, answer left for the comments)
 - [x] Scripts as YAML instead of Python lists (`core/script.py`)
 - [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
-- [ ] Shared cover generator
+- [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
 
 ## Content
 

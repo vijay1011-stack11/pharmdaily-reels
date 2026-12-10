@@ -45,3 +45,10 @@ lines:
     - "[Red man syndrome,|*Red man syndrome,*] / [thrombophlebitis,|*thrombophlebitis,*] / [and rarely, liver damage.|and rarely, *liver damage.*]"
   # 5 outro
   - - "Guessed it? / [Follow pharm daily.|Follow *@pharm._daily*]"
+
+cover:
+  t: 4.3
+  hide: [cap, prog]
+  title: "Which drug<br>causes *this?* 🤔"
+  badge: DRUG OF THE DAY
+  style: {top: 1385}

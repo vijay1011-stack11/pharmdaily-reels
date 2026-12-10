@@ -39,3 +39,10 @@ lines:
     - "Paracetamol: / gentle, but overdose / [hits the liver.|hits the *liver.*]"
     - "Antidote: / [N acetylcysteine.|*N-acetylcysteine.*]"
     - "Save this / [for your exam.|for your *exam.*]"
+
+cover:
+  t: 2.5
+  hide: [cap, prog]
+  title: "Why not aspirin<br>for a *child?*"
+  badge: WHICH ONE?
+  style: {top: 1430, size: 76}

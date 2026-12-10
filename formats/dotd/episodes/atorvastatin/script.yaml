@@ -32,3 +32,9 @@ lines:
     - "Should not be used / [during pregnancy or lactation.|during *pregnancy* or *lactation.*]"
   # 4 recap
   - - "[Follow pharm daily.|Follow *@pharm._daily*]"
+
+cover:
+  t: 2.0
+  hide: [cap]
+  title: "*Atorvastatin*<br>explained"
+  badge: DRUG OF THE DAY

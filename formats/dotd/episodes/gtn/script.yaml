@@ -27,3 +27,9 @@ lines:
     - "[Never with sildenafil,|Never with *sildenafil,*] / [because it causes severe hypotension.|because it causes *severe hypotension.*]"
   # 4 recap
   - - "[Follow pharm daily.|Follow *@pharm._daily*]"
+
+cover:
+  t: 2.0
+  hide: [cap]
+  title: "Why it goes<br>*under the tongue*"
+  badge: DRUG OF THE DAY

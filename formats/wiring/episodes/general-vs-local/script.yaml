@@ -29,3 +29,10 @@ lines:
   - [6, "lidocaine."]
   - [6, "Esters have one, procaine."]
   - [7, "Save this, and follow [pharm daily.|@pharm._daily]"]
+
+cover:
+  t: 18.0
+  hide: [cap, stampLA, stampGA, extra, hdr]
+  title: "MAIN SWITCH<br>*VS ONE WIRE*"
+  chips: [[GA, "#ff6b5b", "#fff"], [LA, "#4fd2ff", "#0b2649"]]
+  style: {preset: blueprint, top: 1310}

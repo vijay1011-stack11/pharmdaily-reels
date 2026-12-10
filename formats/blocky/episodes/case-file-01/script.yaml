@@ -30,3 +30,6 @@ lines:
   - [4, "D, ibuprofen."]
   - [5, "State your answer below."]
   - [6, "For more scenario based [M C Qs,|MCQs] visit our website."]
+
+cover:
+  call: coverRender()
