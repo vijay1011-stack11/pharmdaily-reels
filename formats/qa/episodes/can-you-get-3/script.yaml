@@ -32,3 +32,9 @@ lines:
     - "[Fewer stomach side effects,|Fewer *GI* side effects,] / [but more heart attacks and strokes.|but *↑ MI & stroke* risk.]"
   # 4 end card
   - - "[Comment P D F for more questions,|Comment *“PDF”* for more] / [and follow pharm daily.|Follow *@pharm._daily*]"
+
+cover:
+  t: 1.0
+  hide: [cap]
+  title: "Quick quiz:<br>*3 questions*"
+  badge: PHARM QUIZ

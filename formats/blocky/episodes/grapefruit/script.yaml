@@ -23,3 +23,6 @@ lines:
   - [6, "so spacing the juice and the dose [doesn't|doesn't] fix it."]
   - [7, "Did you know this? Comment yes or no,"]
   - [7, "and follow [pharm daily.|@pharm._daily]"]
+
+cover:
+  call: coverRender(3.2, 4.6, 6.5, 0, 3.4, 0)   # camera position, look-at
