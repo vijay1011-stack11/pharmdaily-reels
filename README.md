@@ -87,6 +87,18 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest                      # 67 tests, under a second
+```
+
+The tests cover `core/` (audio trim and mix, silence detection, caption timing,
+script loading, cover overlay, ffmpeg settings) and the `reels` CLI, and check that
+every episode's `script.yaml` is valid. They don't need the Kokoro model or a browser:
+speech is replaced by synthetic tones and a fake voice.
+
 ## Roadmap
 
 - [x] Repo setup
@@ -103,6 +115,9 @@ playwright install chromium
 - [x] Scripts as YAML instead of Python lists (`core/script.py`)
 - [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
 - [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
+- [x] Unit tests for `core/` and the CLI (`tests/`, pytest)
+- [ ] GitHub Actions CI
+- [ ] README diagram + demo GIFs
 
 ## Content
 
