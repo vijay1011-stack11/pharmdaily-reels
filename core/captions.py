@@ -22,6 +22,7 @@ logic. This is the merged version.
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 
 import numpy as np
 
@@ -91,7 +92,7 @@ def time_chunks(clip: Clip, chunks: list[Chunk], voice: Voice, *,
 
     # 3. re-spread the unsnapped boundaries between anchors
     edges = [0.0]
-    for (j0, t0), (j1, t1) in zip(anchors, anchors[1:]):
+    for (j0, t0), (j1, t1) in pairwise(anchors):
         seg = w[j0 + 1:j1 + 1]
         acc = 0
         for x in seg[:-1]:

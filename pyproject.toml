@@ -1,0 +1,18 @@
+[project]
+name = "pharmdaily-reels"
+version = "0.1.0"
+description = "Python + Chromium pipeline that turns pharmacology scripts into short vertical reels"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Vijayabalaguroo S" }]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "reels", "formats", "conftest"]

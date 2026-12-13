@@ -52,7 +52,7 @@ def build_voice(script, folder: Path) -> dict:
             placed.append((t, clip))
             if seg_id == "cd" and si > 0:
                 cd.append(round(t, 3))
-            edges = time_chunks(clip, list(zip(sw, dw)), voice,
+            edges = time_chunks(clip, list(zip(sw, dw, strict=True)), voice,
                                 snap=0, snap_punct=0.5, min_gap=0.08, pause_bonus=3)
             for j, w in enumerate(dw):
                 words.append([round(t + edges[j], 3), round(t + edges[j + 1], 3), w, len(segs), si])

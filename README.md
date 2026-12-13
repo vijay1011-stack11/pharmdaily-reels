@@ -1,5 +1,7 @@
 # pharmdaily-reels
 
+[![CI](https://github.com/vijay1011-stack11/pharmdaily-reels/actions/workflows/ci.yml/badge.svg)](https://github.com/vijay1011-stack11/pharmdaily-reels/actions/workflows/ci.yml)
+
 Code-driven pipeline that turns a short pharmacology script into a narrated, captioned 1080×1920 reel for [@pharm._daily](https://instagram.com/pharm._daily), the Instagram companion to [PharmDaily](https://pharmdaily.vercel.app), a free pharmacology notes site for BDS and MBBS students.
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
@@ -91,13 +93,17 @@ playwright install chromium
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                      # 67 tests, under a second
+pytest -m "not browser"     # 67 tests, about a second: core, CLI, every episode script
+pytest -m browser           # 3 end-to-end tests: stills, a real mp4, a cover (needs Chromium + ffmpeg)
+ruff check .
 ```
 
-The tests cover `core/` (audio trim and mix, silence detection, caption timing,
-script loading, cover overlay, ffmpeg settings) and the `reels` CLI, and check that
-every episode's `script.yaml` is valid. They don't need the Kokoro model or a browser:
-speech is replaced by synthetic tones and a fake voice.
+The fast tests don't need the Kokoro model or a browser: speech is replaced by synthetic
+tones and a fake voice. The browser tests render a tiny scene whose colour follows `t`,
+so each frame is checked by one pixel.
+
+CI (GitHub Actions) runs lint, the fast tests on Python 3.10–3.13, and the browser tests
+on every push and pull request.
 
 ## Roadmap
 
@@ -116,7 +122,7 @@ speech is replaced by synthetic tones and a fake voice.
 - [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
 - [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
 - [x] Unit tests for `core/` and the CLI (`tests/`, pytest)
-- [ ] GitHub Actions CI
+- [x] GitHub Actions CI: lint, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
 - [ ] README diagram + demo GIFs
 
 ## Content

@@ -1,10 +1,11 @@
+from itertools import pairwise
+
 import numpy as np
 import pytest
 
 from conftest import hush, tone
 from core.captions import parse_words, phrases, silences, time_chunks
 from core.voice import Clip
-
 
 # --- silences -------------------------------------------------------------------------
 
@@ -35,7 +36,7 @@ def test_edges_start_at_zero_end_at_duration_and_increase(voice, clip_with_gaps)
     e = time_chunks(clip_with_gaps, chunks, voice)
     assert len(e) == len(chunks) + 1
     assert e[0] == 0 and e[-1] == pytest.approx(clip_with_gaps.duration)
-    assert all(b > a for a, b in zip(e, e[1:]))
+    assert all(b > a for a, b in pairwise(e))
 
 
 def test_boundaries_after_punctuation_snap_to_pauses(voice, clip_with_gaps):
