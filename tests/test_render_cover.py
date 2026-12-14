@@ -58,3 +58,13 @@ def test_overlay_chips():
 def test_unknown_preset_is_an_error():
     with pytest.raises(KeyError):
         overlay_js({"style": "nope"})
+
+
+def test_ffmpeg_cmd_cuts_audio_for_a_span():
+    cmd = ffmpeg_cmd(Path("vo.wav"), Path("o.mp4"), 30, start=3.0, dur=4.0)
+    i = cmd.index("vo.wav")
+    assert cmd[i - 5:i] == ["-ss", "3.000", "-t", "4.000", "-i"]
+
+
+def test_ffmpeg_cmd_no_cut_by_default():
+    assert "-ss" not in ffmpeg_cmd(Path("vo.wav"), Path("o.mp4"))

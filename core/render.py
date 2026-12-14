@@ -52,10 +52,13 @@ def serve(folder: Path) -> tuple[http.server.ThreadingHTTPServer, int]:
     return srv, srv.server_address[1]
 
 
-def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS) -> list[str]:
+def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS,
+               start: float = 0.0, dur: float | None = None) -> list[str]:
+    """ffmpeg reading JPEG frames from stdin; start/dur cut the matching slice of the voice."""
+    cut = (["-ss", f"{start:.3f}"] if start else []) + (["-t", f"{dur:.3f}"] if dur else [])
     return ["ffmpeg", "-v", "error", "-y",
             "-f", "image2pipe", "-framerate", str(fps), "-i", "-",
-            "-i", str(audio),
+            *cut, "-i", str(audio),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
@@ -95,7 +98,8 @@ async def open_scene(scene: Path, cfg: dict, *, webgl: bool = False, root: Path 
 
 
 async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
-                  stills: list[float] | None, webgl: bool, fps: int, root: Path) -> None:
+                  stills: list[float] | None, webgl: bool, fps: int, root: Path,
+                  span: tuple[float, float] | None = None) -> None:
     async with open_scene(scene, cfg, webgl=webgl, root=root) as (page, fn):
         if stills:
             for t in stills:
@@ -104,11 +108,16 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
             print(f"{len(stills)} stills -> {out.parent}")
             return
 
-        n = int(cfg["T"] * fps)
-        ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps), stdin=subprocess.PIPE)
+        start, end = span or (0.0, cfg["T"])
+        end = min(end, cfg["T"])
+        if not 0 <= start < end:
+            raise ValueError(f"span {start}:{end} is outside the reel (0:{cfg['T']})")
+        n = int((end - start) * fps)
+        ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps, start, (end - start) if span else None),
+                              stdin=subprocess.PIPE)
         t0 = time.time()
         for i in range(n):
-            await page.evaluate(f"{fn}({i / fps})")   # awaits a returned Promise too
+            await page.evaluate(f"{fn}({start + i / fps})")   # awaits a returned Promise too
             ff.stdin.write(await page.screenshot(type="jpeg", quality=95))
             if i and i % (fps * 2) == 0:
                 rate = (time.time() - t0) / i
@@ -122,8 +131,9 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
 def render(scene: str | Path, out: str | Path = "out.mp4", *,
            cfg: str | Path | None = None, audio: str | Path | None = None,
            stills: list[float] | None = None, webgl: bool = False, fps: int = FPS,
-           root: str | Path | None = None) -> None:
-    """Render `scene` to `out`. cfg.json and vo.wav default to the scene's folder.
+           root: str | Path | None = None, span: tuple[float, float] | None = None) -> None:
+    """Render `scene` to `out` (only the seconds in `span`, if given).
+    cfg.json and vo.wav default to the scene's folder.
     `root` is the folder served over HTTP (default: the scene's folder); set it higher
     when the scene loads shared files from a parent, e.g. ../../node_modules."""
     scene = Path(scene).resolve()
@@ -132,7 +142,7 @@ def render(scene: str | Path, out: str | Path = "out.mp4", *,
     data = json.loads(cfg_path.read_text(encoding="utf-8"))
     asyncio.run(_render(scene, data, audio, Path(out).resolve(),
                         stills=stills, webgl=webgl, fps=fps,
-                        root=Path(root).resolve() if root else scene.parent))
+                        root=Path(root).resolve() if root else scene.parent, span=span))
 
 
 def main(argv=None) -> None:
@@ -145,8 +155,10 @@ def main(argv=None) -> None:
     ap.add_argument("--webgl", action="store_true", help="enable WebGL (Three.js scenes)")
     ap.add_argument("--fps", type=int, default=FPS)
     ap.add_argument("--root", help="folder to serve (default: the scene's folder)")
+    ap.add_argument("--span", help="render only START:END seconds, e.g. 3:7.5")
     a = ap.parse_args(argv)
     render(a.scene, a.out, cfg=a.cfg, audio=a.audio, webgl=a.webgl, fps=a.fps, root=a.root,
+           span=tuple(float(x) for x in a.span.split(":")) if a.span else None,
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 
 
