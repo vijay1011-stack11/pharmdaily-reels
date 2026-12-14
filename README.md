@@ -152,6 +152,8 @@ on every push and pull request.
 - [x] GitHub Actions CI: lint, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
 - [x] README diagram + demo GIFs (`tools/demo_gifs.py`, slices rendered with `--span`)
 
+What's next is in [BACKLOG.md](BACKLOG.md).
+
 ## Content
 
 Scripts follow KD Tripathi's *Essentials of Medical Pharmacology* and are checked by a BDS student before posting. Reels are educational and not medical advice.
