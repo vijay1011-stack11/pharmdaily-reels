@@ -84,3 +84,18 @@ def test_cover_hides_ids_and_adds_title(episode):
     # the title block sits at top:1350 and is not plain background
     region = np.asarray(Image.open(out).convert("RGB").crop((300, 1360, 780, 1440)))
     assert (region != (0, 0, 255)).any()
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_span_renders_only_that_slice(episode):
+    pytest.importorskip("PIL")
+    from core.render import render
+    out = episode / "part.mp4"
+    render(episode / "scene.html", out, span=(0.6, 0.9))
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout)
+    assert dur == pytest.approx(0.3, abs=0.06)
+    frame = episode / "f.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-frames:v", "1", str(frame)], check=True)
+    r, g, b = pixel(frame)
+    assert b > 200 and r < 60          # starts in the blue half, not at t=0 (red)

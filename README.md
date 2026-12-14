@@ -8,13 +8,39 @@ No video editor is involved. Each reel is a script, an animated HTML scene and a
 
 > **Status:** work in progress. All seven reel formats now run on one shared core (see [Roadmap](#roadmap)).
 
+<table><tr>
+<td><img src="docs/demo/dotd.gif" width="160" alt="Drug of the Day"></td>
+<td><img src="docs/demo/qa.gif" width="160" alt="Q&A Quiz"></td>
+<td><img src="docs/demo/split.gif" width="160" alt="Split"></td>
+<td><img src="docs/demo/gtd.gif" width="160" alt="Guess the Drug"></td>
+<td><img src="docs/demo/wiring.gif" width="160" alt="Wiring"></td>
+<td><img src="docs/demo/blocky.gif" width="160" alt="Blocky 3D"></td>
+</tr><tr>
+<td align="center">Drug of the Day</td><td align="center">Q&amp;A Quiz</td><td align="center">Split</td>
+<td align="center">Guess the Drug</td><td align="center">Wiring</td><td align="center">Blocky 3D</td>
+</tr></table>
+
+<sub>4.5-second slices of real episodes, made with <code>python tools/demo_gifs.py</code>.</sub>
+
 ## How it works
 
+```mermaid
+flowchart LR
+    Y["script.yaml<br/><i>lines, voice, pacing, cover</i>"] --> L["core/script.py<br/>load + phrase syntax"]
+    L --> V["core/voice.py<br/>Kokoro TTS + IPA overrides"]
+    V --> C["core/captions.py<br/>phoneme estimate → snap to silences"]
+    C --> J[("vo.wav<br/>cfg.json")]
+    J --> S["scene.html<br/><i>HTML / SVG / Three.js</i><br/>window.render(t)"]
+    S --> R["core/render.py<br/>headless Chromium, frame by frame"]
+    R --> F["ffmpeg<br/>H.264 + AAC, −14 LUFS"] --> M(["reel.mp4"])
+    S --> K["core/cover.py<br/>one frame + title"] --> P(["cover.png"])
+    CLI{{"python -m reels"}} -.-> L
+    CLI -.-> R
+    CLI -.-> K
 ```
-script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html ──► render.py ──► reel.mp4
-           (Kokoro TTS,      (scene cuts,          (HTML/SVG/     (headless Chromium
-            caption timing)   caption timings)      Three.js)      frames → ffmpeg)
-```
+
+Each format (`formats/<name>/build.py`) only decides how its script turns into lines and
+timings; voice, captions, rendering and covers are shared.
 
 1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA.
 2. **Caption timing.** No forced aligner is used. Word and phrase boundaries are first estimated from phoneme counts, then snapped to silences detected in the generated audio.
@@ -39,6 +65,7 @@ script ──► gen-voice.py ──► vo.wav + cfg.json ──► scene.html �
 python -m reels list                                  # formats and episodes
 python -m reels build dotd vancomycin                 # -> formats/dotd/episodes/vancomycin/vancomycin.mp4
 python -m reels build dotd gtn --stills 5,12,26       # quick PNG check before a full render
+python -m core.render formats/dotd/episodes/gtn/scene.html -o part.mp4 --span 3:7   # just seconds 3-7
 python -m reels build gtd atropine --voice-only       # just vo.wav + cfg.json
 python -m reels build blocky grapefruit               # needs: cd formats/blocky && npm install
 python -m reels build --all --voice-only              # every episode, about 4 minutes
@@ -93,8 +120,8 @@ playwright install chromium
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 67 tests, about a second: core, CLI, every episode script
-pytest -m browser           # 3 end-to-end tests: stills, a real mp4, a cover (needs Chromium + ffmpeg)
+pytest -m "not browser"     # 69 tests, about a second: core, CLI, every episode script
+pytest -m browser           # 4 end-to-end tests: stills, a real mp4, a span, a cover (needs Chromium + ffmpeg)
 ruff check .
 ```
 
@@ -123,7 +150,7 @@ on every push and pull request.
 - [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
 - [x] Unit tests for `core/` and the CLI (`tests/`, pytest)
 - [x] GitHub Actions CI: lint, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
-- [ ] README diagram + demo GIFs
+- [x] README diagram + demo GIFs (`tools/demo_gifs.py`, slices rendered with `--span`)
 
 ## Content
 
