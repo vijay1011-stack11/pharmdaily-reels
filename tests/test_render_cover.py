@@ -1,10 +1,13 @@
 import urllib.request
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+from conftest import tone
 from core.cover import STYLES, _accent, overlay_js
-from core.render import H, W, ffmpeg_cmd, serve
+from core.render import H, W, ffmpeg_cmd, is_silent, serve
+from core.voice import SR
 
 
 def test_frame_size_is_vertical_1080p():
@@ -68,3 +71,53 @@ def test_ffmpeg_cmd_cuts_audio_for_a_span():
 
 def test_ffmpeg_cmd_no_cut_by_default():
     assert "-ss" not in ffmpeg_cmd(Path("vo.wav"), Path("o.mp4"))
+
+
+def test_ffmpeg_cmd_can_skip_loudnorm():
+    cmd = ffmpeg_cmd(Path("vo.wav"), Path("o.mp4"), normalize=False)
+    assert "-af" not in cmd and not any("loudnorm" in c for c in cmd)
+    assert "aac" in cmd and cmd[-1] == "o.mp4"
+
+
+# --- is_silent -----------------------------------------------------------------------
+
+@pytest.fixture
+def wav(tmp_path):
+    sf = pytest.importorskip("soundfile")
+
+    def write(audio, name="vo.wav"):
+        path = tmp_path / name
+        sf.write(path, audio, SR)
+        return path
+    return write
+
+
+def test_is_silent_for_all_zero_track(wav):
+    assert is_silent(wav(np.zeros(SR, np.float32)))
+
+
+def test_is_silent_false_for_speech_like_track(wav):
+    assert not is_silent(wav(tone(1.0, amp=0.2)))
+
+
+def test_is_silent_ignores_tiny_noise_floor(wav):
+    assert is_silent(wav(np.full(SR, 1e-4, np.float32)))          # -80 dBFS
+
+
+def test_is_silent_checks_only_the_slice(wav):
+    path = wav(np.concatenate([tone(1.0, amp=0.2), np.zeros(SR, np.float32)]))
+    assert not is_silent(path)
+    assert not is_silent(path, start=0.5, dur=1.0)
+    assert is_silent(path, start=1.2, dur=0.5)
+    assert is_silent(path, start=1.5)                              # to the end
+
+
+def test_is_silent_slice_past_the_end_is_silent(wav):
+    assert is_silent(wav(tone(1.0)), start=5.0)
+
+
+def test_unreadable_audio_keeps_normalisation_on(tmp_path):
+    bad = tmp_path / "vo.wav"
+    bad.write_bytes(b"not a wav")
+    assert not is_silent(bad)
+    assert not is_silent(tmp_path / "missing.wav")

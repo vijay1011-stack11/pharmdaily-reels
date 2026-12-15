@@ -99,3 +99,20 @@ def test_span_renders_only_that_slice(episode):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-frames:v", "1", str(frame)], check=True)
     r, g, b = pixel(frame)
     assert b > 200 and r < 60          # starts in the blue half, not at t=0 (red)
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+@pytest.mark.parametrize("span", [None, (0.2, 0.8)])
+def test_silent_voice_track_still_renders(episode, span):
+    # loudnorm on pure silence gives NaN and ffmpeg fails; the renderer must skip it
+    sf = pytest.importorskip("soundfile")
+    sf.write(episode / "vo.wav", np.zeros(24000, np.float32), 24000)
+    from core.render import render
+    out = episode / "silent.mp4"
+    render(episode / "scene.html", out, span=span)
+    probe = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out)],
+        capture_output=True, text=True, check=True).stdout)
+    assert {s["codec_type"] for s in probe["streams"]} == {"video", "audio"}
+    want = 1.0 if span is None else span[1] - span[0]
+    assert float(probe["format"]["duration"]) == pytest.approx(want, abs=0.1)
