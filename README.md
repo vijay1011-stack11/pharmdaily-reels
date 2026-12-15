@@ -45,7 +45,7 @@ timings; voice, captions, rendering and covers are shared.
 1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA.
 2. **Caption timing.** No forced aligner is used. Word and phrase boundaries are first estimated from phoneme counts, then snapped to silences detected in the generated audio.
 3. **Scenes.** Animations are keyed to spoken words rather than fixed timestamps, so editing the script retimes the whole video.
-4. **Render.** Chromium steps through the page frame by frame. ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS.
+4. **Render.** Chromium steps through the page frame by frame. ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
 
 ## Reel formats
 

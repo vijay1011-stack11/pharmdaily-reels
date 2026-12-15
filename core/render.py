@@ -12,6 +12,8 @@ What it unifies (each format used to carry its own copy):
 - waits for fonts, and for `window.READY === true` if the page sets it
 - optional WebGL via SwiftShader for the Three.js formats (works without a GPU)
 - one ffmpeg setting for every format: H.264, AAC 48 kHz, loudness -14 LUFS
+  (skipped when the voice track, or the rendered slice of it, is silent: loudnorm
+  turns pure silence into NaN and the AAC encoder refuses it)
 
 CLI:
     python -m core.render scene.html                  # -> out.mp4
@@ -34,6 +36,8 @@ import time
 from pathlib import Path
 
 W, H, FPS = 1080, 1920, 30
+LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
+SILENCE_DB = -60.0   # peak below this (dBFS) counts as silent
 
 WEBGL_ARGS = ["--use-gl=angle", "--use-angle=swiftshader",
               "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
@@ -52,15 +56,35 @@ def serve(folder: Path) -> tuple[http.server.ThreadingHTTPServer, int]:
     return srv, srv.server_address[1]
 
 
+def is_silent(audio: Path, start: float = 0.0, dur: float | None = None,
+              threshold_db: float = SILENCE_DB) -> bool:
+    """True if the voice track (or its start/dur slice) peaks below `threshold_db` dBFS.
+    A file soundfile cannot read counts as not silent, so normalisation stays on."""
+    try:
+        import numpy as np
+        import soundfile as sf
+        with sf.SoundFile(str(audio)) as f:
+            f.seek(min(int(start * f.samplerate), f.frames))
+            data = f.read(int(dur * f.samplerate) if dur else -1, dtype="float32",
+                          always_2d=True)
+    except Exception:
+        return False
+    if data.size == 0:
+        return True
+    return float(np.abs(data).max()) < 10 ** (threshold_db / 20)
+
+
 def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS,
-               start: float = 0.0, dur: float | None = None) -> list[str]:
-    """ffmpeg reading JPEG frames from stdin; start/dur cut the matching slice of the voice."""
+               start: float = 0.0, dur: float | None = None,
+               normalize: bool = True) -> list[str]:
+    """ffmpeg reading JPEG frames from stdin; start/dur cut the matching slice of the voice.
+    `normalize=False` drops the loudnorm filter (use it for a silent track)."""
     cut = (["-ss", f"{start:.3f}"] if start else []) + (["-t", f"{dur:.3f}"] if dur else [])
     return ["ffmpeg", "-v", "error", "-y",
             "-f", "image2pipe", "-framerate", str(fps), "-i", "-",
             *cut, "-i", str(audio),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+            *(["-af", LOUDNORM] if normalize else []),
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-shortest", "-movflags", "+faststart", str(out)]
 
@@ -113,7 +137,11 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
         if not 0 <= start < end:
             raise ValueError(f"span {start}:{end} is outside the reel (0:{cfg['T']})")
         n = int((end - start) * fps)
-        ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps, start, (end - start) if span else None),
+        dur = (end - start) if span else None
+        normalize = not is_silent(audio, start, dur)
+        if not normalize:
+            print("voice track is silent here: skipping loudness normalisation")
+        ff = subprocess.Popen(ffmpeg_cmd(audio, out, fps, start, dur, normalize=normalize),
                               stdin=subprocess.PIPE)
         t0 = time.time()
         for i in range(n):
