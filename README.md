@@ -72,6 +72,7 @@ python -m reels build --all --voice-only              # every episode, about 4 m
 python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
 python -m reels cover --all
+python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
 
 Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`).
@@ -114,14 +115,18 @@ cover:
 ```bash
 pip install -r requirements.txt
 playwright install chromium
+python -m reels doctor      # checks all of the above and prints a fix for anything missing
 ```
+
+`doctor` exits with status 1 if something is missing. The Kokoro model is only needed for
+voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 69 tests, about a second: core, CLI, every episode script
-pytest -m browser           # 4 end-to-end tests: stills, a real mp4, a span, a cover (needs Chromium + ffmpeg)
+pytest -m "not browser"     # 94 tests, about a second: core, CLI, every episode script
+pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
 ```
 

@@ -8,6 +8,7 @@
     python -m reels new dotd amlodipine --from atorvastatin
     python -m reels cover dotd vancomycin             -> cover.png + cover_grid.png (spec in script.yaml)
     python -m reels cover --all
+    python -m reels doctor                            check ffmpeg, Chromium, Kokoro model, Blocky node_modules
 
 An episode can be given by name (looked up in formats/<format>/episodes/) or as a path.
 Everything after the episode is passed to that format's builder unchanged.
@@ -126,7 +127,7 @@ def cmd_cover(a) -> None:
         cover(folder, spec, a.out if len(jobs) == 1 else None, **opts)
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int | None:
     ap = argparse.ArgumentParser(prog="python -m reels", description="Build PharmDaily reels.",
                                  epilog="Builder options for build: -o OUT, --voice-only, --stills T1,T2,...")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -145,6 +146,7 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("episode", nargs="?")
     c.add_argument("--all", action="store_true")
     c.add_argument("-o", "--out", help="output png (default: <episode>/cover.png)")
+    sub.add_parser("doctor", help="check ffmpeg, Chromium, the Kokoro model and Blocky's node_modules")
 
     a, extra = ap.parse_known_args(argv)
     if a.cmd == "build":
@@ -155,6 +157,9 @@ def main(argv: list[str] | None = None) -> None:
         cmd_list(a)
     elif a.cmd == "cover":
         cmd_cover(a)
+    elif a.cmd == "doctor":
+        from reels import doctor
+        return doctor.main()
     else:
         cmd_new(a)
 
