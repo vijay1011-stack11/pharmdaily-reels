@@ -1,3 +1,5 @@
+import sys
+
 from reels.cli import main
 
-main()
+sys.exit(main())
