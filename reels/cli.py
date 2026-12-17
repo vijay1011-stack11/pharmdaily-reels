@@ -8,6 +8,7 @@
     python -m reels new dotd amlodipine --from atorvastatin
     python -m reels cover dotd vancomycin             -> cover.png + cover_grid.png (spec in script.yaml)
     python -m reels cover --all
+    python -m reels srt dotd vancomycin               -> vancomycin.srt (captions for Instagram upload)
     python -m reels doctor                            check ffmpeg, Chromium, Kokoro model, Blocky node_modules
 
 An episode can be given by name (looked up in formats/<format>/episodes/) or as a path.
@@ -127,6 +128,15 @@ def cmd_cover(a) -> None:
         cover(folder, spec, a.out if len(jobs) == 1 else None, **opts)
 
 
+def cmd_srt(a) -> None:
+    from core.srt import export
+
+    folder = resolve(a.format, a.episode)
+    if not (folder / "cfg.json").exists():   # captions need voice timings
+        run(a.format, folder, ["--voice-only"])
+    export(folder, a.out)
+
+
 def main(argv: list[str] | None = None) -> int | None:
     ap = argparse.ArgumentParser(prog="python -m reels", description="Build PharmDaily reels.",
                                  epilog="Builder options for build: -o OUT, --voice-only, --stills T1,T2,...")
@@ -146,6 +156,10 @@ def main(argv: list[str] | None = None) -> int | None:
     c.add_argument("episode", nargs="?")
     c.add_argument("--all", action="store_true")
     c.add_argument("-o", "--out", help="output png (default: <episode>/cover.png)")
+    s = sub.add_parser("srt", help="export an episode's captions as an .srt subtitle file")
+    s.add_argument("format")
+    s.add_argument("episode")
+    s.add_argument("-o", "--out", help="output .srt (default: <episode>/<episode>.srt)")
     sub.add_parser("doctor", help="check ffmpeg, Chromium, the Kokoro model and Blocky's node_modules")
 
     a, extra = ap.parse_known_args(argv)
@@ -157,6 +171,8 @@ def main(argv: list[str] | None = None) -> int | None:
         cmd_list(a)
     elif a.cmd == "cover":
         cmd_cover(a)
+    elif a.cmd == "srt":
+        cmd_srt(a)
     elif a.cmd == "doctor":
         from reels import doctor
         return doctor.main()
