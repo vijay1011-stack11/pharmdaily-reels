@@ -72,6 +72,7 @@ python -m reels build --all --voice-only              # every episode, about 4 m
 python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
 python -m reels cover --all
+python -m reels srt dotd vancomycin                  # -> vancomycin.srt, captions for Instagram's upload
 python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
 
@@ -106,6 +107,9 @@ cover:
 
 `cover_grid.png` is the 3:4 crop Instagram shows on the profile grid, to check the title isn't cut off.
 
+`reels srt` writes the same captions the scene shows as an `.srt` file (upload it with the reel for
+accessible, translatable captions). Word-by-word captions are joined back into short lines.
+
 ## Requirements
 
 - Python 3.10+
@@ -125,7 +129,7 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 94 tests, about a second: core, CLI, every episode script
+pytest -m "not browser"     # 110 tests, about a second: core, CLI, every episode script
 pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
 ```

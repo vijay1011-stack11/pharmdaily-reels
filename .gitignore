@@ -11,6 +11,7 @@ out/
 
 # Generated timing data
 cfg.json
+*.srt
 
 # Kokoro model files (download separately)
 *.onnx
