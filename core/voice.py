@@ -3,6 +3,7 @@
 Wraps Kokoro (offline ONNX TTS) with the pieces each pipeline used to copy:
 - IPA pronunciation overrides for drug names Kokoro gets wrong
 - silence trimming of each generated clip
+- a per-sentence disk cache, so a rebuild only synthesises changed lines (core/voice_cache.py)
 - phoneme-length weights, used later to time captions
 - mixing timed clips into one voice track
 
@@ -16,9 +17,12 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
+
+from core import voice_cache
 
 SR = 24000          # Kokoro output sample rate
 LANG = "en-us"
@@ -41,6 +45,17 @@ def engine():
                     "releases (model-files-v1.0), or set KOKORO_MODEL / KOKORO_VOICES.")
         _engine = Kokoro(MODEL, VOICES)
     return _engine
+
+
+def engine_id() -> list:
+    """What generated the audio: package version plus name and size of the model files.
+    Part of the cache key, so switching model never replays the old one's speech."""
+    try:
+        version = metadata.version("kokoro-onnx")
+    except metadata.PackageNotFoundError:
+        version = None
+    files = [Path(f) for f in (MODEL, VOICES)]
+    return [version, *([f.name, f.stat().st_size if f.exists() else None] for f in files)]
 
 
 def db(x: float) -> float:
@@ -93,9 +108,13 @@ class Voice:
         return n
 
     def say(self, text: str) -> Clip:
-        """Synthesise one sentence and trim its silence."""
-        audio, _ = engine().create(self.phonemes(text), voice=self.name,
-                                   speed=self.speed, lang=LANG, is_phonemes=True)
+        """Synthesise one sentence (or reuse it from the cache) and trim its silence."""
+        ph = self.phonemes(text)
+        key = voice_cache.key(ph, self.name, self.speed, LANG, engine_id())
+        audio = voice_cache.load(key)
+        if audio is None:
+            audio, _ = engine().create(ph, voice=self.name, speed=self.speed, lang=LANG, is_phonemes=True)
+            voice_cache.save(key, audio)   # untrimmed, so changing preroll needs no new speech
         return Clip(text, trim(audio, preroll=self.preroll))
 
     @staticmethod
