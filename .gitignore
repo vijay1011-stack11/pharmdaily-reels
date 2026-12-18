@@ -13,6 +13,9 @@ out/
 cfg.json
 *.srt
 
+# Cached speech (core/voice_cache.py)
+.cache/
+
 # Kokoro model files (download separately)
 *.onnx
 voices-*.bin
