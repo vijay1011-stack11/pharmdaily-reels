@@ -14,7 +14,7 @@ Rules for this list:
 - [x] Render: skip loudness normalisation when the voice track is silent (loudnorm turns pure silence into NaN and ffmpeg fails; found while writing the Day 17 tests) (#25)
 - [x] `python -m reels doctor`: check ffmpeg, Playwright Chromium, the Kokoro model files and Blocky's node_modules, and say how to fix each one that is missing (#27)
 - [x] Captions: export `cfg.json` captions to an `.srt` file (`python -m reels srt <format> <episode>`) for Instagram's caption upload and accessibility (#29)
-- [ ] Voice: cache generated speech per sentence (hash of text + voice + speed + overrides) so rebuilding after a small script edit only re-synthesises changed lines
+- [x] Voice: cache generated speech per sentence (hash of text + voice + speed + overrides) so rebuilding after a small script edit only re-synthesises changed lines (#31)
 - [ ] `python -m reels check`: validate every episode without rendering: scene defines `render`/`renderAt`, cover `hide` ids exist in the scene, `[spoken|display]` syntax is well formed
 - [ ] Shared pronunciation dictionary `core/pronunciations.yaml`; episode `ph:` entries override it; remove duplicates across episodes (pronunciations only, no wording changes)
 - [ ] Render speed: render frames with two browser pages in parallel and stitch them in order; measure and record the speed-up in the PR
