@@ -9,6 +9,7 @@
     python -m reels cover dotd vancomycin             -> cover.png + cover_grid.png (spec in script.yaml)
     python -m reels cover --all
     python -m reels srt dotd vancomycin               -> vancomycin.srt (captions for Instagram upload)
+    python -m reels check                             validate every episode without rendering (or: check dotd gtn)
     python -m reels doctor                            check ffmpeg, Chromium, Kokoro model, Blocky node_modules
 
 An episode can be given by name (looked up in formats/<format>/episodes/) or as a path.
@@ -137,6 +138,18 @@ def cmd_srt(a) -> None:
     export(folder, a.out)
 
 
+def cmd_check(a) -> int:
+    from reels import check
+
+    if a.format and a.episode:
+        jobs = [(a.format, resolve(a.format, a.episode))]
+    elif a.format and a.format not in formats():
+        raise SystemExit(f"unknown format '{a.format}'. Choose from: {', '.join(formats())}")
+    else:
+        jobs = [(f, e) for f in ([a.format] if a.format else formats()) for e in episodes(f)]
+    return check.main(jobs)
+
+
 def main(argv: list[str] | None = None) -> int | None:
     ap = argparse.ArgumentParser(prog="python -m reels", description="Build PharmDaily reels.",
                                  epilog="Builder options for build: -o OUT, --voice-only, --stills T1,T2,...")
@@ -160,6 +173,9 @@ def main(argv: list[str] | None = None) -> int | None:
     s.add_argument("format")
     s.add_argument("episode")
     s.add_argument("-o", "--out", help="output .srt (default: <episode>/<episode>.srt)")
+    k = sub.add_parser("check", help="validate episodes without rendering (default: all of them)")
+    k.add_argument("format", nargs="?")
+    k.add_argument("episode", nargs="?")
     sub.add_parser("doctor", help="check ffmpeg, Chromium, the Kokoro model and Blocky's node_modules")
 
     a, extra = ap.parse_known_args(argv)
@@ -173,6 +189,8 @@ def main(argv: list[str] | None = None) -> int | None:
         cmd_cover(a)
     elif a.cmd == "srt":
         cmd_srt(a)
+    elif a.cmd == "check":
+        return cmd_check(a)
     elif a.cmd == "doctor":
         from reels import doctor
         return doctor.main()

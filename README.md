@@ -73,6 +73,7 @@ python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
 python -m reels cover --all
 python -m reels srt dotd vancomycin                  # -> vancomycin.srt, captions for Instagram's upload
+python -m reels check                                # validate every episode without rendering (or: check dotd gtn)
 python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
 
@@ -110,6 +111,17 @@ cover:
 `reels srt` writes the same captions the scene shows as an `.srt` file (upload it with the reel for
 accessible, translatable captions). Word-by-word captions are joined back into short lines.
 
+### Check before building
+
+`reels check` needs no voice model, browser or ffmpeg, and checks every episode in under a second. It reports:
+
+- malformed `[spoken|display]` chunks or ` / ` separators, which would otherwise be spoken and captioned as typed
+- a `scene.html` that doesn't define `window.render(t)` or `window.renderAt(t)`
+- cover `hide` ids that don't exist in the scene
+
+It exits with status 1 if any episode has a problem. The scene is read as text, not run, so an element id
+that JavaScript builds from pieces isn't seen.
+
 ### Voice cache
 
 Each generated sentence is kept in `.cache/voice/` (not committed). Its key covers the phonemes (text with
@@ -139,7 +151,7 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 128 tests, about a second: core, CLI, every episode script
+pytest -m "not browser"     # 199 tests, about a second: core, CLI, every episode script
 pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
 ```
