@@ -32,6 +32,8 @@ from core.captions import Chunk
 
 SEP = " / "
 _CHUNK = re.compile(r"^\[([^|\]]+)\|([^\]]+)\]$")
+# stricter than the parsers, which quietly treat anything they don't recognise as plain text
+_CUSTOM = re.compile(r"(?<!\S)\[([^\[\]|]+)\|([^\[\]|]+)\](?!\S)")
 
 
 def load(folder: Path) -> SimpleNamespace:
@@ -64,3 +66,33 @@ def phrase_lines(lines: list, keep: tuple[str, ...] = ()) -> list:
     and sentences that are already chunk lists (from script.py) are left alone."""
     return [[s if not isinstance(s, str) or s in keep else sentence(s) for s in scene]
             for scene in lines]
+
+
+def _custom_problems(text: str) -> list[str]:
+    """Problems with the [spoken|display] parts of `text`: anything the parsers would not
+    read as a custom caption, so the brackets would be spoken and shown."""
+    out = [f"empty side in {m[0]!r}" for m in _CUSTOM.finditer(text) if not (m[1].strip() and m[2].strip())]
+    if re.search(r"[\[\]|]", _CUSTOM.sub("", text)):
+        out.append(f"malformed [spoken|display] in {text!r}")
+    return out
+
+
+def phrase_problems(text: str) -> list[str]:
+    """What is wrong with a phrase-level sentence ("a / [b|*c*]"); empty if it is well formed."""
+    out = []
+    for part in (p.strip() for p in text.split(SEP)):
+        if not part:
+            out.append(f"empty chunk in {text!r}")
+        elif re.search(r"(^|\s)/|/(\s|$)", part):
+            out.append(f"chunks must be separated by ' / ' (a space on both sides): {part!r}")
+        elif _CUSTOM.search(part) and not _CUSTOM.fullmatch(part):
+            out.append(f"[spoken|display] must be a whole chunk, set off by ' / ': {part!r}")
+        else:
+            out += _custom_problems(part)
+    return out
+
+
+def word_problems(line: str) -> list[str]:
+    """The same for a word-level sentence, where [spoken|display] stands between words
+    ("amides have [two eyes,|two i's]", read by core.captions.parse_words)."""
+    return _custom_problems(line) if line.strip() else ["empty sentence"]
