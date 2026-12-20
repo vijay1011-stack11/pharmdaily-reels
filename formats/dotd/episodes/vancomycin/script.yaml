@@ -12,15 +12,6 @@ lead: 0.1
 sent_gap: 0.14
 tail: 0.18
 end_hold: 1.6
-ph:
-  "glycopeptide": "ɡlˌaɪkoʊpˈɛptaɪd"
-  "alanyl": "ˈæləˌnɪl"
-  "alanine": "ˈæləˌniːn"
-  "peptidoglycan": "pˌɛptɪdoʊɡlˈaɪkæn"
-  "enterococcal": "ˌɛntəɹoʊkˈɑːkəl"
-  "gentamicin": "dʒˌɛntəmˈaɪsɪn"
-  "difficile": "dˌɪfɪsˈiːl"
-  "aminoglycosides": "ɐmˌiːnoʊɡlˈaɪkəsaɪdz"
 
 lines:
   # 0 hook

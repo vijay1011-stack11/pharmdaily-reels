@@ -8,7 +8,6 @@ about: |
 
 voice: "am_fenrir"
 speed: 1.0
-ph: {}
 
 lines:
   - [0, "In this town, everyone starts the day with grapefruit juice."]

@@ -7,7 +7,6 @@ about: |
 
 voice: "am_fenrir"
 speed: 1.0
-ph: {}
 
 lines:
   - [0, "Why can a dentist pull your tooth while you're wide awake?"]

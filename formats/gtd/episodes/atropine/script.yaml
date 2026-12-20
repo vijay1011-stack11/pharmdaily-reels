@@ -6,12 +6,6 @@ about: |
 
 voice: "af_heart"
 speed: 1.05
-ph:
-  "Atropine": "ˈætɹəpiːn"
-  "muscarinic": "mˌʌskəɹˈɪnɪk"
-  "organophosphate": "ɔːɹɡˌænoʊfˈɑːsfeɪt"
-  "belladonna": "bˌɛlədˈɑːnə"
-  "pharmdaily": "fˈɑːɹm dˈeɪli"
 
 segments:  # [id, sentences, pause after in seconds]; a sentence can be [spoken, display]
   - - hook
