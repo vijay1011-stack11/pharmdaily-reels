@@ -1,0 +1,36 @@
+# How words are pronounced in every reel: word -> IPA, for words Kokoro gets wrong.
+#
+# - Written in lower case, a word matches any capitalisation. With a capital in it (ACE, Reye's),
+#   it must match exactly, so "ACE" never changes the word "ace".
+# - Only whole words match: "statin" would not change "atorvastatin". Add plurals separately.
+# - An episode's own `ph:` in script.yaml wins over this file. `word: null` there means
+#   "use Kokoro's own pronunciation".
+# - Changing a line here changes every episode that says the word, the next time it is built.
+#
+# Keep it alphabetical.
+
+ACE: "ˈeɪ sˈiː ˈiː"
+acetylcysteine: "əsˌiːtəlsˈɪstiːn"
+alanine: "ˈæləˌniːn"
+alanyl: "ˈæləˌnɪl"
+aminoglycosides: "ɐmˌiːnoʊɡlˈaɪkəsaɪdz"
+atorvastatin: "ətˌɔːɹvəstˈætɪn"
+atropine: "ˈætɹəpiːn"
+belladonna: "bˌɛlədˈɑːnə"
+celecoxib: "sɛləkˈɑːksɪb"
+difficile: "dˌɪfɪsˈiːl"
+enalapril: "ɛnˈæləpɹɪl"
+enterococcal: "ˌɛntəɹoʊkˈɑːkəl"
+gemfibrozil: "dʒɛmfˈaɪbɹəzɪl"
+gentamicin: "dʒˌɛntəmˈaɪsɪn"
+glycopeptide: "ɡlˌaɪkoʊpˈɛptaɪd"
+HMGCoA: "ˈeɪtʃ ˈɛm dʒˈiː kˌoʊˈeɪ"
+muscarinic: "mˌʌskəɹˈɪnɪk"
+organophosphate: "ɔːɹɡˌænoʊfˈɑːsfeɪt"
+paracetamol: "pˌæɹəsˈiːtəmɑːl"
+peptidoglycan: "pˌɛptɪdoʊɡlˈaɪkæn"
+pharmdaily: "fˈɑːɹm dˈeɪli"
+prostaglandins: "pɹˌɑːstəɡlˈændɪnz"
+Reye's: "ɹˈaɪz"
+rhabdomyolysis: "ɹˌæbdoʊmaɪˈɑːləsɪs"
+tetracycline: "tˌɛtɹəsˈaɪkliːn"

@@ -42,7 +42,7 @@ flowchart LR
 Each format (`formats/<name>/build.py`) only decides how its script turns into lines and
 timings; voice, captions, rendering and covers are shared.
 
-1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA. Generated sentences are cached, so a rebuild only synthesises the lines that changed.
+1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA from one [shared dictionary](#pronunciations). Generated sentences are cached, so a rebuild only synthesises the lines that changed.
 2. **Caption timing.** No forced aligner is used. Word and phrase boundaries are first estimated from phoneme counts, then snapped to silences detected in the generated audio.
 3. **Scenes.** Animations are keyed to spoken words rather than fixed timestamps, so editing the script retimes the whole video.
 4. **Render.** Chromium steps through the page frame by frame. ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
@@ -122,10 +122,23 @@ accessible, translatable captions). Word-by-word captions are joined back into s
 It exits with status 1 if any episode has a problem. The scene is read as text, not run, so an element id
 that JavaScript builds from pieces isn't seen.
 
+### Pronunciations
+
+Words Kokoro gets wrong are listed once, for every episode, in `core/pronunciations.yaml` (word → IPA). Only whole
+words match. An episode can override the list in its `script.yaml`:
+
+```yaml
+ph:
+  gentamicin: "dʒˌɛntəmˈaɪsɪn"    # only in this episode
+  paracetamol: null              # keep Kokoro's own pronunciation
+```
+
+Changing the shared file changes every episode that says the word, the next time it is built.
+
 ### Voice cache
 
 Each generated sentence is kept in `.cache/voice/` (not committed). Its key covers the phonemes (text with
-`ph:` overrides applied), voice, speed and model files, so after a script edit only the affected lines go
+pronunciations applied), voice, speed and model files, so after a script edit only the affected lines go
 through Kokoro again. Changing pacing or captions needs no new speech at all. The model is still loaded, because
 caption timing needs its phonemiser.
 
@@ -151,7 +164,7 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 199 tests, about a second: core, CLI, every episode script
+pytest -m "not browser"     # 228 tests, about a second: core, CLI, every episode script
 pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
 ```

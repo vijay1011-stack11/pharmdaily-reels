@@ -10,7 +10,8 @@ about: |
 
 voice: "am_michael"
 speed: 0.9
-ph: {}
+ph:
+  paracetamol: null   # this reel was voiced with Kokoro's own pronunciation
 start: 0.35
 sent_gap: 0.22
 scene_gap: 0.45

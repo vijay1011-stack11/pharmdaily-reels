@@ -7,11 +7,6 @@ about: |
 
 voice: "af_heart"
 speed: 1.0
-ph:
-  "Atorvastatin": "ətˌɔːɹvəstˈætɪn"
-  "HMGCoA": "ˈeɪtʃ ˈɛm dʒˈiː kˌoʊˈeɪ"
-  "rhabdomyolysis": "ɹˌæbdoʊmaɪˈɑːləsɪs"
-  "gemfibrozil": "dʒɛmfˈaɪbɹəzɪl"
 
 lines:
   # 0 intro

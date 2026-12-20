@@ -6,11 +6,6 @@ about: |
 
 voice: "af_heart"
 speed: 1.1
-ph:
-  "ACE": "ˈeɪ sˈiː ˈiː"
-  "celecoxib": "sɛləkˈɑːksɪb"
-  "enalapril": "ɛnˈæləpɹɪl"
-  "tetracycline": "tˌɛtɹəsˈaɪkliːn"
 
 lines:
   # 0 hook

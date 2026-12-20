@@ -1,7 +1,8 @@
 """Shared text-to-speech layer for every reel format.
 
 Wraps Kokoro (offline ONNX TTS) with the pieces each pipeline used to copy:
-- IPA pronunciation overrides for drug names Kokoro gets wrong
+- IPA pronunciations for drug names Kokoro gets wrong: shared ones from core/pronunciations.yaml,
+  plus per-episode overrides
 - silence trimming of each generated clip
 - a per-sentence disk cache, so a rebuild only synthesises changed lines (core/voice_cache.py)
 - phoneme-length weights, used later to time captions
@@ -16,13 +17,14 @@ Usage:
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 
 import numpy as np
 
-from core import voice_cache
+from core import pronunciations, voice_cache
 
 SR = 24000          # Kokoro output sample rate
 LANG = "en-us"
@@ -85,18 +87,24 @@ class Clip:
 
 class Voice:
     def __init__(self, name: str, speed: float = 1.0,
-                 overrides: dict[str, str] | None = None, preroll: int = 0):
+                 overrides: dict[str, str | None] | None = None, preroll: int = 0):
+        """`overrides` (an episode's `ph:`) win over the shared pronunciations; a word set to
+        None keeps Kokoro's own."""
         self.name = name
         self.speed = speed
         self.overrides = overrides or {}
         self.preroll = preroll
 
     def phonemes(self, text: str) -> str:
-        """Phonemise text, then swap in IPA overrides for listed words."""
+        """Phonemise text, then swap in the shared and the episode's IPA for listed words."""
         tok = engine().tokenizer
         ph = tok.phonemize(text, LANG)
+        for word, ipa in pronunciations.applicable(text, pronunciations.shared(), self.overrides).items():
+            # whole words only, so "ACE" leaves "face" in the same sentence alone
+            ph = re.sub(rf"(?<!\w){re.escape(tok.phonemize(word, LANG))}(?!\w)", lambda _, ipa=ipa: ipa, ph)
         for word, ipa in self.overrides.items():
-            ph = ph.replace(tok.phonemize(word, LANG), ipa)
+            if ipa is not None:
+                ph = ph.replace(tok.phonemize(word, LANG), ipa)
         return ph
 
     def weight(self, chunk: str, pause_bonus: int = 0) -> int:
