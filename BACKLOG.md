@@ -16,7 +16,7 @@ Rules for this list:
 - [x] Captions: export `cfg.json` captions to an `.srt` file (`python -m reels srt <format> <episode>`) for Instagram's caption upload and accessibility (#29)
 - [x] Voice: cache generated speech per sentence (hash of text + voice + speed + overrides) so rebuilding after a small script edit only re-synthesises changed lines (#31)
 - [x] `python -m reels check`: validate every episode without rendering: scene defines `render`/`renderAt`, cover `hide` ids exist in the scene, `[spoken|display]` syntax is well formed (#33)
-- [ ] Shared pronunciation dictionary `core/pronunciations.yaml`; episode `ph:` entries override it; remove duplicates across episodes (pronunciations only, no wording changes)
+- [x] Shared pronunciation dictionary `core/pronunciations.yaml`; episode `ph:` entries override it; remove duplicates across episodes (pronunciations only, no wording changes) (#35)
 - [ ] Render speed: render frames with two browser pages in parallel and stitch them in order; measure and record the speed-up in the PR
 - [ ] Type hints across `core/` and `reels/`, with mypy in CI
 - [ ] Test coverage report in CI (pytest-cov), coverage badge or summary in the job output
