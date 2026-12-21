@@ -116,3 +116,52 @@ def test_silent_voice_track_still_renders(episode, span):
     assert {s["codec_type"] for s in probe["streams"]} == {"video", "audio"}
     want = 1.0 if span is None else span[1] - span[0]
     assert float(probe["format"]["duration"]) == pytest.approx(want, abs=0.1)
+
+
+# red channel follows t (0 -> 255 over the reel), so frame order can be read back from the video
+RAMP = """<!DOCTYPE html><html><head><style>html,body{margin:0;width:1080px;height:1920px}</style>
+</head><body><script>
+window.render = t => { document.body.style.background =
+  `rgb(${Math.round(255 * t / window.CFG.T)},0,0)`; };
+render(0);
+</script></body></html>"""
+
+
+def frame_reds(mp4):
+    """Red value of the centre pixel of every frame, decoded by ffmpeg."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-vf", "crop=2:2:539:959",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, 2 * 2 * 3)[:, 0].astype(int)
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+@pytest.mark.parametrize("workers", [1, 2, 3])
+def test_parallel_pages_keep_frames_in_order(episode, workers):
+    (episode / "scene.html").write_text(RAMP)
+    from core.render import render
+    out = episode / f"w{workers}.mp4"
+    render(episode / "scene.html", out, workers=workers)
+    reds = frame_reds(out)
+    assert len(reds) == 30                              # 1 s at 30 fps, no frame lost or doubled
+    want = np.round(255 * np.arange(30) / 30)
+    assert np.abs(reds - want).max() <= 6               # each frame is the right time (JPEG/H.264 noise)
+    assert (np.diff(reds) > -4).all()                   # and they come out in order
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_parallel_span_matches_single_page(episode):
+    (episode / "scene.html").write_text(RAMP)
+    from core.render import render
+    one, two = episode / "one.mp4", episode / "two.mp4"
+    render(episode / "scene.html", one, span=(0.2, 0.8), workers=1)
+    render(episode / "scene.html", two, span=(0.2, 0.8), workers=2)
+    a, b = frame_reds(one), frame_reds(two)
+    assert len(a) == len(b) == 18
+    assert np.abs(a - b).max() <= 3
+
+
+def test_span_shorter_than_a_frame_is_an_error(episode):
+    from core.render import render
+    with pytest.raises(ValueError, match="shorter than one frame"):
+        render(episode / "scene.html", episode / "x.mp4", span=(0.5, 0.51))

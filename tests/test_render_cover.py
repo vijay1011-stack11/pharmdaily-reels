@@ -6,7 +6,7 @@ import pytest
 
 from conftest import tone
 from core.cover import STYLES, _accent, overlay_js
-from core.render import H, W, ffmpeg_cmd, is_silent, serve
+from core.render import H, W, ffmpeg_cmd, is_silent, mux_cmd, segment_cmd, serve, split_frames
 from core.voice import SR
 
 
@@ -121,3 +121,45 @@ def test_unreadable_audio_keeps_normalisation_on(tmp_path):
     bad.write_bytes(b"not a wav")
     assert not is_silent(bad)
     assert not is_silent(tmp_path / "missing.wav")
+
+
+# --- parallel render: frame split and the segment / join commands ---
+
+@pytest.mark.parametrize("n,workers", [(30, 2), (31, 2), (100, 3), (7, 4), (1, 2), (5, 1)])
+def test_split_frames_covers_every_frame_once_in_order(n, workers):
+    chunks = split_frames(n, workers)
+    assert [i for ch in chunks for i in ch] == list(range(n))
+    assert all(len(ch) for ch in chunks) and len(chunks) == min(n, workers)
+    sizes = [len(ch) for ch in chunks]
+    assert max(sizes) - min(sizes) <= 1
+
+
+def test_split_frames_needs_a_worker():
+    with pytest.raises(ValueError):
+        split_frames(10, 0)
+
+
+def test_split_frames_of_nothing_is_empty():
+    assert split_frames(0, 2) == []
+
+
+def test_segment_cmd_is_video_only_with_the_same_encoder_settings():
+    seg = segment_cmd(Path("seg00.mp4"), fps=30)
+    full = ffmpeg_cmd(Path("vo.wav"), Path("o.mp4"), fps=30)
+    for flag in ("-framerate", "-c:v", "-preset", "-crf", "-pix_fmt"):
+        assert seg[seg.index(flag) + 1] == full[full.index(flag) + 1]
+    assert "-an" in seg and seg[-1] == "seg00.mp4"
+
+
+def test_mux_cmd_joins_segments_copies_video_and_cuts_audio():
+    cmd = mux_cmd(Path("list.txt"), Path("vo.wav"), Path("o.mp4"), start=3.0, dur=4.0)
+    s = " ".join(cmd)
+    assert "-f concat -safe 0 -i list.txt" in s and "-c:v copy" in s
+    i = cmd.index("vo.wav")
+    assert cmd[i - 5:i] == ["-ss", "3.000", "-t", "4.000", "-i"]
+    assert "loudnorm=I=-14" in s and "-ar 48000" in s and cmd[-1] == "o.mp4"
+
+
+def test_mux_cmd_can_skip_loudnorm():
+    cmd = mux_cmd(Path("list.txt"), Path("vo.wav"), Path("o.mp4"), normalize=False)
+    assert not any("loudnorm" in c for c in cmd) and "-ss" not in cmd
