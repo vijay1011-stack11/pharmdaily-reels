@@ -45,7 +45,7 @@ timings; voice, captions, rendering and covers are shared.
 1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA from one [shared dictionary](#pronunciations). Generated sentences are cached, so a rebuild only synthesises the lines that changed.
 2. **Caption timing.** No forced aligner is used. Word and phrase boundaries are first estimated from phoneme counts, then snapped to silences detected in the generated audio.
 3. **Scenes.** Animations are keyed to spoken words rather than fixed timestamps, so editing the script retimes the whole video.
-4. **Render.** Chromium steps through the page frame by frame. ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
+4. **Render.** Chromium steps through the page frame by frame, on two pages at once: each page draws a contiguous half of the frames into its own video segment, and the halves are joined in order (about 1.3–1.6× faster on a 2-core machine; `--workers 1` turns it off). ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
 
 ## Reel formats
 
@@ -66,6 +66,7 @@ python -m reels list                                  # formats and episodes
 python -m reels build dotd vancomycin                 # -> formats/dotd/episodes/vancomycin/vancomycin.mp4
 python -m reels build dotd gtn --stills 5,12,26       # quick PNG check before a full render
 python -m core.render formats/dotd/episodes/gtn/scene.html -o part.mp4 --span 3:7   # just seconds 3-7
+python -m core.render formats/dotd/episodes/gtn/scene.html --workers 1   # one browser page instead of two
 python -m reels build gtd atropine --voice-only       # just vo.wav + cfg.json
 python -m reels build blocky grapefruit               # needs: cd formats/blocky && npm install
 python -m reels build --all --voice-only              # every episode, about 4 minutes
