@@ -27,10 +27,11 @@ import asyncio
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from core.render import H, W, open_scene
 
-STYLES = {
+STYLES: dict[str, dict[str, Any]] = {
     # Drug of the Day / Q&A / Split / GTD card look
     "card": dict(font="Poppins, sans-serif", weight=800, size=92, color="#fff", accent="#2cd2bf",
                  stroke="", top=1350, badge_color="#2cd2bf", badge_font="Poppins, sans-serif"),
@@ -46,7 +47,7 @@ def _accent(text: str, colour: str) -> str:
     return re.sub(r"\*(.+?)\*", rf'<span style="color:{colour}">\1</span>', text)
 
 
-def overlay_js(spec: dict) -> str:
+def overlay_js(spec: dict[str, Any]) -> str:
     """JS that hides the listed elements and adds the title block."""
     st = dict(STYLES["card"])
     s = spec.get("style", "card")
@@ -85,7 +86,7 @@ def overlay_js(spec: dict) -> str:
 }})()"""
 
 
-async def _cover(scene: Path, cfg: dict, spec: dict, out: Path, webgl: bool, root: Path) -> None:
+async def _cover(scene: Path, cfg: dict[str, Any], spec: dict[str, Any], out: Path, webgl: bool, root: Path) -> None:
     async with open_scene(scene, cfg, webgl=webgl, root=root) as (page, fn):
         await page.evaluate(spec["call"] if "call" in spec else f"{fn}({spec.get('t', 0)})")
         await page.evaluate(overlay_js(spec))
@@ -96,7 +97,7 @@ async def _cover(scene: Path, cfg: dict, spec: dict, out: Path, webgl: bool, roo
                               clip={"x": 0, "y": (H - gh) / 2, "width": gw, "height": gh})
 
 
-def cover(folder: str | Path, spec: dict, out: str | Path | None = None, *,
+def cover(folder: str | Path, spec: dict[str, Any], out: str | Path | None = None, *,
           webgl: bool = False, root: str | Path | None = None) -> Path:
     """Draw the cover for the episode in `folder` (needs scene.html and cfg.json)."""
     folder = Path(folder).resolve()

@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 MAX_CHARS = 32     # one subtitle line; Instagram and most guidelines use 32-42
 MAX_PAUSE = 0.35   # a silence longer than this between words starts a new cue
@@ -53,7 +54,7 @@ def _group(words: list[tuple[float, float, str, object]], max_chars: int, max_pa
     return cues
 
 
-def cues(cfg: dict, *, max_chars: int = MAX_CHARS, max_pause: float = MAX_PAUSE) -> list[Cue]:
+def cues(cfg: dict[str, Any], *, max_chars: int = MAX_CHARS, max_pause: float = MAX_PAUSE) -> list[Cue]:
     """Subtitle cues (start, end, text) from a cfg.json dict of any format."""
     if "words" in cfg:                                   # gtd
         out = _group([(s, e, w, (seg, sent)) for s, e, w, seg, sent in cfg["words"]], max_chars, max_pause)
@@ -89,7 +90,7 @@ def to_srt(cue_list: list[Cue]) -> str:
     return "\n".join(blocks)
 
 
-def export(folder: Path, out: Path | None = None) -> Path:
+def export(folder: str | Path, out: str | Path | None = None) -> Path:
     """Write <folder>/<folder name>.srt (or `out`) from <folder>/cfg.json."""
     folder = Path(folder)
     cfg_path = folder / "cfg.json"

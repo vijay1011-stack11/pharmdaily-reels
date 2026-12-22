@@ -24,7 +24,8 @@ from __future__ import annotations
 import importlib.util
 import re
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
+from typing import Any
 
 import yaml
 
@@ -36,7 +37,7 @@ _CHUNK = re.compile(r"^\[([^|\]]+)\|([^\]]+)\]$")
 _CUSTOM = re.compile(r"(?<!\S)\[([^\[\]|]+)\|([^\[\]|]+)\](?!\S)")
 
 
-def load(folder: Path) -> SimpleNamespace:
+def load(folder: str | Path) -> SimpleNamespace | ModuleType:
     """Read an episode folder's script.yaml, falling back to script.py."""
     folder = Path(folder)
     y = folder / "script.yaml"
@@ -47,6 +48,8 @@ def load(folder: Path) -> SimpleNamespace:
     if not p.exists():
         raise FileNotFoundError(f"{folder} has no script.yaml or script.py")
     spec = importlib.util.spec_from_file_location("script", p)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot import {p}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -61,7 +64,7 @@ def sentence(text: str) -> list[Chunk]:
     return out
 
 
-def phrase_lines(lines: list, keep: tuple[str, ...] = ()) -> list:
+def phrase_lines(lines: list[list[Any]], keep: tuple[str, ...] = ()) -> list[list[Any]]:
     """Scenes of sentence strings -> scenes of chunk lists. Markers in `keep` pass through,
     and sentences that are already chunk lists (from script.py) are left alone."""
     return [[s if not isinstance(s, str) or s in keep else sentence(s) for s in scene]

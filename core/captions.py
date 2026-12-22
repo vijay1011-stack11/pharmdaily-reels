@@ -120,6 +120,6 @@ def parse_words(line: str) -> list[Chunk]:
     return out
 
 
-def phrases(*items) -> list[Chunk]:
+def phrases(*items: str | tuple[str, str] | list[str]) -> list[Chunk]:
     """Phrase-level script syntax: "text" or ("spoken", "*display*")."""
-    return [(x, x) if isinstance(x, str) else tuple(x) for x in items]
+    return [(x, x) if isinstance(x, str) else (x[0], x[1]) for x in items]
