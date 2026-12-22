@@ -18,8 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff
+      - run: pip install ruff mypy types-PyYAML numpy playwright
       - run: ruff check --output-format=github .
+      - run: mypy   # core/ and reels/, settings in pyproject.toml
 
   test:
     # core + CLI + every episode script; no voice model or browser needed
