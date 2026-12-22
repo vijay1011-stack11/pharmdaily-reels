@@ -18,7 +18,7 @@ Rules for this list:
 - [x] `python -m reels check`: validate every episode without rendering: scene defines `render`/`renderAt`, cover `hide` ids exist in the scene, `[spoken|display]` syntax is well formed (#33)
 - [x] Shared pronunciation dictionary `core/pronunciations.yaml`; episode `ph:` entries override it; remove duplicates across episodes (pronunciations only, no wording changes) (#35)
 - [x] Render speed: render frames with two browser pages in parallel and stitch them in order; measure and record the speed-up in the PR
-- [ ] Type hints across `core/` and `reels/`, with mypy in CI
+- [x] Type hints across `core/` and `reels/`, with mypy in CI (#39)
 - [ ] Test coverage report in CI (pytest-cov), coverage badge or summary in the job output
 - [ ] `CONTRIBUTING.md`: how to add an episode and how to add a new format, with a minimal example format
 - [ ] Pre-commit config (ruff, end-of-file, trailing whitespace) and a note in the README
