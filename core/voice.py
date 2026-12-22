@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -32,10 +34,10 @@ LANG = "en-us"
 MODEL = os.environ.get("KOKORO_MODEL", "kokoro-v1.0.onnx")
 VOICES = os.environ.get("KOKORO_VOICES", "voices-v1.0.bin")
 
-_engine = None
+_engine: Any = None   # kokoro_onnx.Kokoro, loaded on first use
 
 
-def engine():
+def engine() -> Any:
     """Load Kokoro once and reuse it (loading takes a few seconds)."""
     global _engine
     if _engine is None:
@@ -49,7 +51,7 @@ def engine():
     return _engine
 
 
-def engine_id() -> list:
+def engine_id() -> list[Any]:
     """What generated the audio: package version plus name and size of the model files.
     Part of the cache key, so switching model never replays the old one's speech."""
     try:
@@ -72,6 +74,11 @@ def trim(audio: np.ndarray, threshold_db: float = -45, preroll: int = 0) -> np.n
     if len(loud) == 0:
         return audio[:0]
     return audio[max(loud[0] - preroll, 0):loud[-1] + 1]
+
+
+def _literal(text: str) -> Callable[[re.Match[str]], str]:
+    """A re.sub replacement that inserts `text` as it is."""
+    return lambda _: text
 
 
 @dataclass
@@ -98,13 +105,14 @@ class Voice:
     def phonemes(self, text: str) -> str:
         """Phonemise text, then swap in the shared and the episode's IPA for listed words."""
         tok = engine().tokenizer
-        ph = tok.phonemize(text, LANG)
+        ph: str = tok.phonemize(text, LANG)
         for word, ipa in pronunciations.applicable(text, pronunciations.shared(), self.overrides).items():
-            # whole words only, so "ACE" leaves "face" in the same sentence alone
-            ph = re.sub(rf"(?<!\w){re.escape(tok.phonemize(word, LANG))}(?!\w)", lambda _, ipa=ipa: ipa, ph)
-        for word, ipa in self.overrides.items():
-            if ipa is not None:
-                ph = ph.replace(tok.phonemize(word, LANG), ipa)
+            # whole words only, so "ACE" leaves "face" in the same sentence alone;
+            # a function replacement, so backslashes in the IPA are not read as escapes
+            ph = re.sub(rf"(?<!\w){re.escape(tok.phonemize(word, LANG))}(?!\w)", _literal(ipa), ph)
+        for word, own in self.overrides.items():
+            if own is not None:
+                ph = ph.replace(tok.phonemize(word, LANG), own)
         return ph
 
     def weight(self, chunk: str, pause_bonus: int = 0) -> int:
@@ -126,7 +134,7 @@ class Voice:
         return Clip(text, trim(audio, preroll=self.preroll))
 
     @staticmethod
-    def mix(placed: list[tuple[float, Clip | np.ndarray]], total: float) -> np.ndarray:
+    def mix(placed: Sequence[tuple[float, Clip | np.ndarray]], total: float) -> np.ndarray:
         """Lay clips onto a silent track at their start times (seconds)."""
         n = int(total * SR)
         buf = np.zeros(n + SR, dtype=np.float32)
@@ -137,6 +145,6 @@ class Voice:
         return buf[:n]
 
     @classmethod
-    def write(cls, path: str, placed, total: float) -> None:
+    def write(cls, path: str | Path, placed: Sequence[tuple[float, Clip | np.ndarray]], total: float) -> None:
         import soundfile as sf
         sf.write(path, cls.mix(placed, total), SR)

@@ -18,6 +18,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -33,7 +34,7 @@ def folder() -> Path | None:
     return Path(value).expanduser() if value else DEFAULT_DIR
 
 
-def key(phonemes: str, voice: str, speed: float, lang: str, engine_id: list) -> str:
+def key(phonemes: str, voice: str, speed: float, lang: str, engine_id: list[Any]) -> str:
     parts = [phonemes, voice, float(speed), lang, engine_id]
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode("utf-8")).hexdigest()
 
@@ -44,7 +45,8 @@ def load(k: str) -> np.ndarray | None:
     if d is None:
         return None
     try:
-        return np.load(d / f"{k}.npy", allow_pickle=False)
+        audio: np.ndarray = np.load(d / f"{k}.npy", allow_pickle=False)
+        return audio
     except (OSError, ValueError, EOFError):
         return None
 

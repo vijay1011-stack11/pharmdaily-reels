@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any
 
 from core.script import load, phrase_problems, word_problems
 
@@ -44,18 +45,18 @@ class Scene(HTMLParser):
         self.feed(html)
         self.close()
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = dict(attrs)
-        if a.get("id"):
-            self.ids.add(a["id"])
+        if el_id := a.get("id"):
+            self.ids.add(el_id)
         if tag == "script":
             self._script, self._js = a.get("type") or "classic", ""
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self._script is not None:
             self._js += data       # one script can arrive in several pieces
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if tag != "script" or self._script is None:
             return
         js = re.sub(r"^\s*//.*$", "", self._js, flags=re.M)    # commented-out lines don't count
@@ -66,13 +67,13 @@ class Scene(HTMLParser):
         self._script = None
 
 
-def _is_chunk_list(sent) -> bool:
+def _is_chunk_list(sent: object) -> bool:
     """A sentence already split into (spoken, display) pairs, as a script.py can hold."""
     return (isinstance(sent, (list, tuple)) and bool(sent)
             and all(isinstance(c, (list, tuple)) and len(c) == 2 for c in sent))
 
 
-def line_problems(lines) -> list[str]:
+def line_problems(lines: object) -> list[str]:
     """`lines:` as [scene number, "sentence"] pairs (word captions) or scenes of sentences (phrase captions)."""
     if not isinstance(lines, list):
         return ["lines: must be a list"]
@@ -95,7 +96,7 @@ def line_problems(lines) -> list[str]:
     return out
 
 
-def segment_problems(segments) -> list[str]:
+def segment_problems(segments: object) -> list[str]:
     """`segments:` of Guess the Drug: [id, [sentence, ...], pause]. A custom caption is a
     ["spoken", "shown"] pair with equal word counts; the [spoken|display] syntax isn't read here."""
     if not isinstance(segments, list):
@@ -119,7 +120,7 @@ def segment_problems(segments) -> list[str]:
     return out
 
 
-def script_problems(script) -> list[str]:
+def script_problems(script: Any) -> list[str]:
     if getattr(script, "LINES", None):
         return line_problems(script.LINES)
     if getattr(script, "SEGMENTS", None):
@@ -127,7 +128,7 @@ def script_problems(script) -> list[str]:
     return ["script has no lines or segments"]
 
 
-def cover_problems(spec, scene: Scene) -> list[str]:
+def cover_problems(spec: object, scene: Scene) -> list[str]:
     if not spec:
         return []      # a cover is optional
     if not isinstance(spec, dict):
@@ -138,7 +139,7 @@ def cover_problems(spec, scene: Scene) -> list[str]:
     return [f"cover hide: no element with id '{i}' in scene.html" for i in hide if i not in scene.ids]
 
 
-def check(folder: Path) -> list[str]:
+def check(folder: str | Path) -> list[str]:
     """Everything wrong with one episode folder; empty if it is fine."""
     folder = Path(folder)
     out = []

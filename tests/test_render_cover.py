@@ -1,12 +1,14 @@
+import argparse
 import urllib.request
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+import core.render
 from conftest import tone
 from core.cover import STYLES, _accent, overlay_js
-from core.render import H, W, ffmpeg_cmd, is_silent, mux_cmd, segment_cmd, serve, split_frames
+from core.render import H, W, ffmpeg_cmd, is_silent, mux_cmd, parse_span, segment_cmd, serve, split_frames
 from core.voice import SR
 
 
@@ -163,3 +165,27 @@ def test_mux_cmd_joins_segments_copies_video_and_cuts_audio():
 def test_mux_cmd_can_skip_loudnorm():
     cmd = mux_cmd(Path("list.txt"), Path("vo.wav"), Path("o.mp4"), normalize=False)
     assert not any("loudnorm" in c for c in cmd) and "-ss" not in cmd
+
+
+def test_parse_span():
+    assert parse_span("3:7.5") == (3.0, 7.5)
+    assert parse_span("0:12") == (0.0, 12.0)
+
+
+@pytest.mark.parametrize("bad", ["3", "3:x", "a:b", "1:2:3"])
+def test_parse_span_rejects_bad_input(bad):
+    with pytest.raises(argparse.ArgumentTypeError):
+        parse_span(bad)
+
+
+def test_render_cli_passes_span_as_a_pair(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(core.render, "render", lambda *a, **kw: seen.update(kw))
+    core.render.main(["scene.html", "--span", "2:4.5"])
+    assert seen["span"] == (2.0, 4.5)
+
+
+def test_render_cli_rejects_bad_span(capsys):
+    with pytest.raises(SystemExit):
+        core.render.main(["scene.html", "--span", "2-4"])
+    assert "START:END" in capsys.readouterr().err

@@ -59,14 +59,14 @@ def run(fmt: str, folder: Path, extra: list[str]) -> None:
     importlib.import_module(f"formats.{fmt}.build").main([str(folder), *extra])
 
 
-def cmd_list(a) -> None:
+def cmd_list(a: argparse.Namespace) -> None:
     for fmt in formats():
         print(f"{fmt:8} {title(fmt)}")
         for e in episodes(fmt):
             print(f"         - {e.name}")
 
 
-def cmd_build(a, extra: list[str]) -> None:
+def cmd_build(a: argparse.Namespace, extra: list[str]) -> None:
     if a.all:
         if a.format or a.episode:
             raise SystemExit("--all builds every episode; leave out format and episode")
@@ -95,8 +95,8 @@ def cmd_build(a, extra: list[str]) -> None:
         raise SystemExit("failed:\n  " + "\n  ".join(failed))
 
 
-def cmd_new(a) -> None:
-    src = resolve(a.format, a.source) if a.source else (episodes(a.format) or [None])[0]
+def cmd_new(a: argparse.Namespace) -> None:
+    src = resolve(a.format, a.source) if a.source else next(iter(episodes(a.format)), None)
     if src is None:
         raise SystemExit(f"{a.format} has no episode to copy from")
     dst = FORMATS / a.format / "episodes" / a.name
@@ -108,7 +108,7 @@ def cmd_new(a) -> None:
     print(f"next: edit script.yaml (and scene.html), then: python -m reels build {a.format} {a.name} --stills 2,8")
 
 
-def cmd_cover(a) -> None:
+def cmd_cover(a: argparse.Namespace) -> None:
     from core.cover import cover
     from core.script import load
 
@@ -129,7 +129,7 @@ def cmd_cover(a) -> None:
         cover(folder, spec, a.out if len(jobs) == 1 else None, **opts)
 
 
-def cmd_srt(a) -> None:
+def cmd_srt(a: argparse.Namespace) -> None:
     from core.srt import export
 
     folder = resolve(a.format, a.episode)
@@ -138,7 +138,7 @@ def cmd_srt(a) -> None:
     export(folder, a.out)
 
 
-def cmd_check(a) -> int:
+def cmd_check(a: argparse.Namespace) -> int:
     from reels import check
 
     if a.format and a.episode:
@@ -196,6 +196,7 @@ def main(argv: list[str] | None = None) -> int | None:
         return doctor.main()
     else:
         cmd_new(a)
+    return None
 
 
 if __name__ == "__main__":

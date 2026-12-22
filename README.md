@@ -168,13 +168,18 @@ pip install -r requirements-dev.txt
 pytest -m "not browser"     # 228 tests, about a second: core, CLI, every episode script
 pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
+mypy                        # type-checks core/ and reels/ (settings in pyproject.toml)
 ```
+
+Every function in `core/` and `reels/` has type hints; `mypy` runs with
+`disallow_untyped_defs`, so a new function without them fails CI. `tests/test_typing.py`
+checks the same thing without mypy, so the fast tests catch it too.
 
 The fast tests don't need the Kokoro model or a browser: speech is replaced by synthetic
 tones and a fake voice. The browser tests render a tiny scene whose colour follows `t`,
 so each frame is checked by one pixel.
 
-CI (GitHub Actions) runs lint, the fast tests on Python 3.10–3.13, and the browser tests
+CI (GitHub Actions) runs lint and mypy, the fast tests on Python 3.10–3.13, and the browser tests
 on every push and pull request.
 
 ## Roadmap
@@ -194,7 +199,8 @@ on every push and pull request.
 - [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
 - [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
 - [x] Unit tests for `core/` and the CLI (`tests/`, pytest)
-- [x] GitHub Actions CI: lint, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
+- [x] Type hints across `core/` and `reels/`, checked by mypy in CI
+- [x] GitHub Actions CI: lint, mypy, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
 - [x] README diagram + demo GIFs (`tools/demo_gifs.py`, slices rendered with `--span`)
 
 What's next is in [BACKLOG.md](BACKLOG.md).

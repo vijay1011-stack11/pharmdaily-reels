@@ -1,8 +1,10 @@
+import re
+
 import numpy as np
 import pytest
 
 from conftest import hush, tone
-from core.voice import SR, Clip, Voice, db, trim
+from core.voice import SR, Clip, Voice, _literal, db, trim
 
 
 def test_db_converts_dbfs_to_amplitude():
@@ -59,3 +61,8 @@ def test_write_creates_wav(tmp_path):
     Voice.write(str(p), [(0, tone(0.5))], 1.0)
     data, sr = sf.read(p)
     assert sr == SR and len(data) == SR
+
+
+def test_literal_replacement_keeps_backslashes():
+    # a plain string replacement would read "\\1" as a group reference
+    assert re.sub("x", _literal(r"a\1b"), "x y x") == r"a\1b y a\1b"

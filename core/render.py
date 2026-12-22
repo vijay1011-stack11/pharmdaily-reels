@@ -33,11 +33,15 @@ import http.server
 import json
 import os
 import subprocess
-import sys
 import tempfile
 import threading
 import time
+from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from playwright.async_api import Page
 
 W, H, FPS = 1080, 1920, 30
 WORKERS = 2          # browser pages drawing frames in parallel
@@ -49,7 +53,7 @@ WEBGL_ARGS = ["--use-gl=angle", "--use-angle=swiftshader",
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
 
@@ -128,7 +132,7 @@ def split_frames(n: int, workers: int) -> list[range]:
     return [range(a, b) for a, b in zip(bounds, bounds[1:], strict=False) if b > a]
 
 
-async def _prepare(page, url: str, cfg: dict, scene: Path) -> str:
+async def _prepare(page: Page, url: str, cfg: dict[str, Any], scene: Path) -> str:
     """Load the scene in `page`; return 'render' or 'renderAt'."""
     # __RENDER tells a scene it is being rendered, so it skips any live-preview loop
     await page.add_init_script(
@@ -137,7 +141,7 @@ async def _prepare(page, url: str, cfg: dict, scene: Path) -> str:
     await page.evaluate("document.fonts.ready")
     if await page.evaluate("'READY' in window"):
         await page.wait_for_function("window.READY === true", timeout=60000)
-    fn = await page.evaluate(
+    fn: str = await page.evaluate(
         "typeof window.render === 'function' ? 'render' : "
         "typeof window.renderAt === 'function' ? 'renderAt' : ''")
     if not fn:
@@ -146,8 +150,8 @@ async def _prepare(page, url: str, cfg: dict, scene: Path) -> str:
 
 
 @contextlib.asynccontextmanager
-async def open_pages(scene: Path, cfg: dict, n: int = 1, *, webgl: bool = False,
-                     root: Path | None = None):
+async def open_pages(scene: Path, cfg: dict[str, Any], n: int = 1, *, webgl: bool = False,
+                     root: Path | None = None) -> AsyncIterator[tuple[list[Page], str]]:
     """Open `scene` in `n` headless Chromium pages, ready to draw: yields (pages, fn) where
     fn is 'render' or 'renderAt'. Each page gets its own browser context (and so its own
     renderer process), so the pages really draw in parallel."""
@@ -173,7 +177,8 @@ async def open_pages(scene: Path, cfg: dict, n: int = 1, *, webgl: bool = False,
 
 
 @contextlib.asynccontextmanager
-async def open_scene(scene: Path, cfg: dict, *, webgl: bool = False, root: Path | None = None):
+async def open_scene(scene: Path, cfg: dict[str, Any], *, webgl: bool = False,
+                     root: Path | None = None) -> AsyncIterator[tuple[Page, str]]:
     """Open `scene` in headless Chromium, ready to draw: yields (page, fn) where fn is
     'render' or 'renderAt'. Shared by the video renderer and core/cover.py."""
     async with open_pages(scene, cfg, 1, webgl=webgl, root=root) as (pages, fn):
@@ -193,9 +198,10 @@ class _Progress:
                   end="", flush=True)
 
 
-async def _draw(page, fn: str, frames: range, start: float, fps: int,
-                ff: subprocess.Popen, progress: _Progress) -> None:
-    """Draw `frames` in order on `page` and pipe them to `ff`."""
+async def _draw(page: Page, fn: str, frames: range, start: float, fps: int,
+                ff: subprocess.Popen[bytes], progress: _Progress) -> None:
+    """Draw `frames` in order on `page` and pipe them to `ff` (opened with stdin=PIPE)."""
+    assert ff.stdin is not None
     for i in frames:
         await page.evaluate(f"{fn}({start + i / fps})")   # awaits a returned Promise too
         jpg = await page.screenshot(type="jpeg", quality=95)
@@ -204,8 +210,8 @@ async def _draw(page, fn: str, frames: range, start: float, fps: int,
     ff.stdin.close()
 
 
-async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
-                  stills: list[float] | None, webgl: bool, fps: int, root: Path,
+async def _render(scene: Path, cfg: dict[str, Any], audio: Path, out: Path, *,
+                  stills: Sequence[float] | None, webgl: bool, fps: int, root: Path,
                   span: tuple[float, float] | None = None, workers: int = 1) -> None:
     start, end = span or (0.0, cfg["T"])
     end = min(end, cfg["T"])
@@ -254,7 +260,7 @@ async def _render(scene: Path, cfg: dict, audio: Path, out: Path, *,
 
 def render(scene: str | Path, out: str | Path = "out.mp4", *,
            cfg: str | Path | None = None, audio: str | Path | None = None,
-           stills: list[float] | None = None, webgl: bool = False, fps: int = FPS,
+           stills: Sequence[float] | None = None, webgl: bool = False, fps: int = FPS,
            root: str | Path | None = None, span: tuple[float, float] | None = None,
            workers: int = WORKERS) -> None:
     """Render `scene` to `out` (only the seconds in `span`, if given), drawing frames on
@@ -272,7 +278,18 @@ def render(scene: str | Path, out: str | Path = "out.mp4", *,
                         workers=workers))
 
 
-def main(argv=None) -> None:
+def parse_span(text: str) -> tuple[float, float]:
+    """'3:7.5' -> (3.0, 7.5)"""
+    start, sep, end = text.partition(":")
+    if not sep:
+        raise argparse.ArgumentTypeError(f"expected START:END seconds, got {text!r}")
+    try:
+        return float(start), float(end)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected START:END seconds, got {text!r}") from None
+
+
+def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Render a reel scene to mp4.")
     ap.add_argument("scene", help="scene HTML file")
     ap.add_argument("-o", "--out", default="out.mp4")
@@ -282,15 +299,15 @@ def main(argv=None) -> None:
     ap.add_argument("--webgl", action="store_true", help="enable WebGL (Three.js scenes)")
     ap.add_argument("--fps", type=int, default=FPS)
     ap.add_argument("--root", help="folder to serve (default: the scene's folder)")
-    ap.add_argument("--span", help="render only START:END seconds, e.g. 3:7.5")
+    ap.add_argument("--span", type=parse_span, help="render only START:END seconds, e.g. 3:7.5")
     ap.add_argument("--workers", type=int, default=WORKERS,
                     help=f"browser pages drawing frames in parallel (default: {WORKERS})")
     a = ap.parse_args(argv)
     render(a.scene, a.out, cfg=a.cfg, audio=a.audio, webgl=a.webgl, fps=a.fps, root=a.root,
            workers=a.workers,
-           span=tuple(float(x) for x in a.span.split(":")) if a.span else None,
+           span=a.span,
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import shutil
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,7 +44,8 @@ def chromium_path() -> str:
     """Where Playwright expects its Chromium; starts the Playwright driver, not the browser."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
-        return p.chromium.executable_path
+        path: str = p.chromium.executable_path
+        return path
 
 
 def check_chromium() -> Check:
@@ -88,10 +90,10 @@ def check_blocky() -> Check:
     return Check("Blocky node_modules", False, "missing " + ", ".join(missing), fix, "the blocky format")
 
 
-CHECKS = [check_ffmpeg, check_chromium, check_kokoro, check_blocky]
+CHECKS: list[Callable[[], Check]] = [check_ffmpeg, check_chromium, check_kokoro, check_blocky]
 
 
-def run(checks=None) -> list[Check]:
+def run(checks: Sequence[Callable[[], Check]] | None = None) -> list[Check]:
     return [c() for c in (checks or CHECKS)]
 
 
@@ -110,7 +112,7 @@ def report(results: list[Check]) -> str:
     return "\n".join(lines)
 
 
-def main(checks=None) -> int:
+def main(checks: Sequence[Callable[[], Check]] | None = None) -> int:
     results = run(checks)
     print(report(results))
     return 0 if all(r.ok for r in results) else 1
