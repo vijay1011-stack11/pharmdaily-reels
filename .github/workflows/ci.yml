@@ -37,7 +37,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install numpy soundfile pyyaml -r requirements-dev.txt
-      - run: pytest -m "not browser"
+      - run: pytest -m "not browser" --cov --cov-report=term-missing
+      - name: Coverage summary
+        if: ${{ !cancelled() && matrix.python-version == '3.12' }}
+        run: |
+          echo "### Coverage: fast tests, Python ${{ matrix.python-version }}" >> "$GITHUB_STEP_SUMMARY"
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   browser:
     # renders stills, a real mp4 and a cover through Chromium + ffmpeg

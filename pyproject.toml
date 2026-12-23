@@ -17,6 +17,16 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.isort]
 known-first-party = ["core", "reels", "formats", "conftest"]
 
+[tool.coverage.run]
+# measured by the fast tests in CI: `pytest -m "not browser" --cov`
+source = ["core", "reels"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+# floor for the fast tests alone (render/cover code is mostly exercised by the browser tests)
+fail_under = 80
+
 [tool.mypy]
 files = ["core", "reels"]
 disallow_untyped_defs = true
