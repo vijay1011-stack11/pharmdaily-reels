@@ -1,4 +1,5 @@
 pytest>=8
+pytest-cov
 ruff
 pillow
 mypy

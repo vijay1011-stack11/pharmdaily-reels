@@ -165,11 +165,17 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 228 tests, about a second: core, CLI, every episode script
+pytest -m "not browser"     # 258 tests, about a second: core, CLI, every episode script
 pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
 ruff check .
 mypy                        # type-checks core/ and reels/ (settings in pyproject.toml)
+pytest -m "not browser" --cov   # same tests with a coverage report for core/ and reels/
 ```
+
+Coverage settings are in `pyproject.toml` (`[tool.coverage.*]`): missing lines are listed and
+the run fails below 80%. That floor is for the fast tests alone; most of `core/render.py` and
+`core/cover.py` is exercised by the browser tests instead. In CI the coverage table is also
+written to the test job's summary page (Python 3.12).
 
 Every function in `core/` and `reels/` has type hints; `mypy` runs with
 `disallow_untyped_defs`, so a new function without them fails CI. `tests/test_typing.py`
@@ -179,7 +185,7 @@ The fast tests don't need the Kokoro model or a browser: speech is replaced by s
 tones and a fake voice. The browser tests render a tiny scene whose colour follows `t`,
 so each frame is checked by one pixel.
 
-CI (GitHub Actions) runs lint and mypy, the fast tests on Python 3.10–3.13, and the browser tests
+CI (GitHub Actions) runs lint and mypy, the fast tests with coverage on Python 3.10–3.13, and the browser tests
 on every push and pull request.
 
 ## Roadmap

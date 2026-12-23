@@ -24,6 +24,10 @@ voices-*.bin
 __pycache__/
 *.pyc
 .venv/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
 venv/
 
 # Node (Three.js scenes)
