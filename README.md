@@ -78,7 +78,8 @@ python -m reels check                                # validate every episode wi
 python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
 
-Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`).
+Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`), plus `example`,
+a minimal format that is only there to be copied (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 Each builder still runs on its own too, e.g. `python -m formats.dotd.build <episode folder>`.
 
 Each episode is a folder with `script.yaml` (what is said, how captions split) and `scene.html` (how it looks).
@@ -165,8 +166,8 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 258 tests, about a second: core, CLI, every episode script
-pytest -m browser           # 6 end-to-end tests: stills, a real mp4, a span, a cover, silent voice (needs Chromium + ffmpeg)
+pytest -m "not browser"     # 279 tests, about a second: core, CLI, every episode script
+pytest -m browser           # 12 end-to-end tests: stills, a real mp4, a span, a cover, silent voice, the example scene (needs Chromium + ffmpeg)
 ruff check .
 mypy                        # type-checks core/ and reels/ (settings in pyproject.toml)
 pytest -m "not browser" --cov   # same tests with a coverage report for core/ and reels/
@@ -209,7 +210,7 @@ on every push and pull request.
 - [x] GitHub Actions CI: lint, mypy, tests on Python 3.10–3.13, end-to-end render (`.github/workflows/ci.yml`)
 - [x] README diagram + demo GIFs (`tools/demo_gifs.py`, slices rendered with `--span`)
 
-What's next is in [BACKLOG.md](BACKLOG.md).
+What's next is in [BACKLOG.md](BACKLOG.md). How to add an episode or a new format is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Content
 
