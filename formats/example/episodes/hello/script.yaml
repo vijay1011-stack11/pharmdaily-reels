@@ -1,0 +1,22 @@
+about: |
+  Example format: placeholder text that only shows how the pipeline works. Not a reel to post.
+
+  Scenes: 0 title, 1 how captions split, 2 what to do next.
+  Each " / " chunk is one caption; [spoken|display] is said one way and shown another.
+
+voice: "af_heart"
+speed: 1.0
+
+lines:
+  # 0 title
+  - - "This is the / [example format.|*example* format.]"
+  # 1 captions
+  - - "Each chunk / [becomes one caption.|becomes *one caption.*]"
+    - "Scenes change / [between lists.|between *lists.*]"
+  # 2 next step
+  - - "Copy this folder / [to start your own.|to start *your own.*]"
+
+cover:
+  t: 1.0
+  hide: [cap, prog]
+  title: "The *example*<br>format"
