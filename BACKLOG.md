@@ -20,7 +20,7 @@ Rules for this list:
 - [x] Render speed: render frames with two browser pages in parallel and stitch them in order; measure and record the speed-up in the PR
 - [x] Type hints across `core/` and `reels/`, with mypy in CI (#39)
 - [x] Test coverage report in CI (pytest-cov), coverage badge or summary in the job output (#41)
-- [ ] `CONTRIBUTING.md`: how to add an episode and how to add a new format, with a minimal example format
+- [x] `CONTRIBUTING.md`: how to add an episode and how to add a new format, with a minimal example format (#43)
 - [ ] Pre-commit config (ruff, end-of-file, trailing whitespace) and a note in the README
 - [ ] GitHub issue and PR templates
 - [ ] Debug plot: `python -m reels timing <format> <episode>` saves a PNG of the waveform with caption boundaries and detected silences

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Example format scene: the least a scene needs.
+     core/render.py injects cfg.json as window.CFG = {SC, CAP, T} before the page loads,
+     then calls window.render(t) once per frame. render(t) must draw the frame for time t
+     from scratch (no state carried between calls), because frames can be drawn in any order. -->
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0d1b;color:#f2f3fa;font-family:sans-serif}
+#prog{position:absolute;left:64px;top:120px;width:952px;height:8px;background:#2e303e;border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:#2cd2bf}
+#title{position:absolute;left:0;width:1080px;top:700px;text-align:center;font-size:96px;font-weight:700}
+#cap{position:absolute;left:540px;top:1400px;transform:translateX(-50%);white-space:nowrap;
+     font-size:64px;font-weight:700;opacity:0}
+#cap em{font-style:normal;color:#2cd2bf}
+</style></head><body>
+<div id="prog"><i></i></div>
+<div id="title"></div>
+<div id="cap"></div>
+<script>
+const TITLES = ['Example', 'Captions', 'Your turn'];
+
+// "*word*" in a caption is shown highlighted
+const markup = s => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+window.render = function (t) {
+  const { SC, CAP, T } = window.CFG;
+  document.querySelector('#prog i').style.width = (100 * Math.min(t / T, 1)) + '%';
+  const si = Math.max(0, SC.filter(([a]) => t >= a).length - 1);   // the last scene that has started
+  document.getElementById('title').textContent = TITLES[si] || '';
+  const c = CAP.find(([a, b]) => t >= a && t < b);
+  const cap = document.getElementById('cap');
+  cap.style.opacity = c ? 1 : 0;
+  cap.innerHTML = c ? markup(c[2]) : '';
+};
+
+</script>
+</body></html>
