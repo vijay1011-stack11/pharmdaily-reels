@@ -166,12 +166,25 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 279 tests, about a second: core, CLI, every episode script
+pytest -m "not browser"     # 286 tests, a few seconds: core, CLI, every episode script
 pytest -m browser           # 12 end-to-end tests: stills, a real mp4, a span, a cover, silent voice, the example scene (needs Chromium + ffmpeg)
 ruff check .
 mypy                        # type-checks core/ and reels/ (settings in pyproject.toml)
 pytest -m "not browser" --cov   # same tests with a coverage report for core/ and reels/
 ```
+
+To run the same checks before each commit, install the hooks once:
+
+```bash
+pre-commit install          # then every `git commit` runs them on the staged files
+pre-commit run --all-files  # or check the whole repo by hand
+```
+
+`.pre-commit-config.yaml` runs ruff (same rules as CI, from `pyproject.toml`), fixes missing or
+extra newlines at the end of files and trailing whitespace (Markdown hard line breaks are kept),
+and checks that YAML and TOML files parse. If a hook fixes a file, the commit stops: review the
+change, `git add` it and commit again. `tests/test_precommit.py` applies the whitespace rules to
+every tracked file, so CI catches them even without the hooks installed.
 
 Coverage settings are in `pyproject.toml` (`[tool.coverage.*]`): missing lines are listed and
 the run fails below 80%. That floor is for the fast tests alone; most of `core/render.py` and
