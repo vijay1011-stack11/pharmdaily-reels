@@ -21,7 +21,7 @@ Rules for this list:
 - [x] Type hints across `core/` and `reels/`, with mypy in CI (#39)
 - [x] Test coverage report in CI (pytest-cov), coverage badge or summary in the job output (#41)
 - [x] `CONTRIBUTING.md`: how to add an episode and how to add a new format, with a minimal example format (#43)
-- [ ] Pre-commit config (ruff, end-of-file, trailing whitespace) and a note in the README
+- [x] Pre-commit config (ruff, end-of-file, trailing whitespace) and a note in the README (#45)
 - [ ] GitHub issue and PR templates
 - [ ] Debug plot: `python -m reels timing <format> <episode>` saves a PNG of the waveform with caption boundaries and detected silences
 - [ ] CLI: `--fps` and `--span` pass-through for `reels build`, with a quick `--preview` (half resolution, 15 fps)
