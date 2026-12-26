@@ -1,0 +1,55 @@
+name: Content change
+description: A correction or new wording in an episode script, caption or cover (needs the BDS reviewer).
+labels: [content]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scripts follow KD Tripathi's *Essentials of Medical Pharmacology* and are checked by a
+        BDS student before anything is posted. Nothing in this issue is merged until the reviewer
+        approves it.
+  - type: input
+    id: episode
+    attributes:
+      label: Episode
+      description: Format and episode, as `python -m reels list` shows them.
+      placeholder: dotd vancomycin
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - Factual correction
+        - Wording or caption change
+        - Pronunciation
+        - Cover title
+        - New episode
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: What the script, caption or cover says now (leave empty for a new episode).
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed text
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: KD Tripathi chapter and page, or the reviewer's notes it comes from.
+    validations:
+      required: true
+  - type: checkboxes
+    id: review
+    attributes:
+      label: Review
+      options:
+        - label: I understand this is merged only after the BDS reviewer approves it.
+          required: true

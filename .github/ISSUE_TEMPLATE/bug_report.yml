@@ -1,0 +1,50 @@
+name: Bug report
+description: A command fails, or a reel, cover or caption file comes out wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please run `python -m reels doctor` first: it catches a missing
+        ffmpeg, Chromium, Kokoro model or Blocky `node_modules`.
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      placeholder: python -m reels build dotd vancomycin
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Voice (Kokoro, pronunciations, voice cache)
+        - Captions / SRT
+        - Render (Chromium, ffmpeg)
+        - Cover
+        - CLI (list, new, check, doctor)
+        - A format's build.py or scene
+        - Tests / CI / tooling
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, what you got instead, and the full error output.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `python -m reels doctor`
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, ffmpeg version.
+      placeholder: Ubuntu 24.04, Python 3.12, ffmpeg 6.1

@@ -1,0 +1,38 @@
+name: Engineering task
+description: Code, tests, tooling or docs for the pipeline (usually one BACKLOG.md item).
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For code, tests, tooling and docs only. A new or changed script, caption, cover title
+        or drug fact uses the **Content change** form instead, because it needs the BDS reviewer.
+  - type: input
+    id: backlog-item
+    attributes:
+      label: BACKLOG.md item
+      description: Paste the item's text, or leave empty if it is not on the backlog yet.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should change
+      description: The behaviour, command or file you want, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: How we will know it works, and which tests cover it.
+      placeholder: |
+        - `python -m reels ...` does ...
+        - tests/test_....py checks ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This needs no new or changed pharmacology content (scripts, captions, facts).
+          required: true
