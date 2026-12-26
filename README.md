@@ -166,7 +166,7 @@ voice, and `formats/blocky/node_modules` only for the Blocky format.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -m "not browser"     # 286 tests, a few seconds: core, CLI, every episode script
+pytest -m "not browser"     # 295 tests, a few seconds: core, CLI, every episode script
 pytest -m browser           # 12 end-to-end tests: stills, a real mp4, a span, a cover, silent voice, the example scene (needs Chromium + ffmpeg)
 ruff check .
 mypy                        # type-checks core/ and reels/ (settings in pyproject.toml)

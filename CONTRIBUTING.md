@@ -10,6 +10,9 @@ For what the pipeline does end to end, read the [README](README.md) first.
   Don't merge a new or changed script (`lines:`, captions, cover titles) without that review.
 - Code changes come with tests, and are merged only when CI is green.
 - One change per pull request. Engineering work is listed in [BACKLOG.md](BACKLOG.md).
+- Open issues from a form (bug report, engineering task, or content change for script wording,
+  which goes to the reviewer). Pull requests start from `.github/pull_request_template.md`:
+  link the issue, tick the checks you ran, and say whether any pharmacology content changed.
 
 ## Setup
 
