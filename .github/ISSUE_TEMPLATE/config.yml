@@ -1,0 +1,6 @@
+# Every issue starts from a form; a blank issue would skip the content-review question.
+blank_issues_enabled: false
+contact_links:
+  - name: PharmDaily notes site
+    url: https://pharmdaily.vercel.app
+    about: The free pharmacology notes these reels are made for.
