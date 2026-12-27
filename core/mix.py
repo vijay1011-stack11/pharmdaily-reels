@@ -22,8 +22,10 @@ The renderer uses mix.wav instead of vo.wav when it is at least as new as vo.wav
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -254,3 +256,131 @@ def write(path: str | Path, mono: np.ndarray) -> Path:
     path = Path(path)
     sf.write(str(path), np.stack([mono, mono], axis=1).astype(np.float32), SR)
     return path
+
+
+# --- script.yaml `mix:` block -------------------------------------------------------------
+
+_AT = re.compile(r"^\s*([A-Za-z_]\w*(?:\.\w+)*)\s*(?:([+-])\s*(\d+(?:\.\d*)?|\.\d+))?\s*$")
+CUE_KEYS = {"sound", "at", "gain", "args", "each", "repeat", "step"}
+MUSIC_KEYS = {"bpm", "chords", "from", "to", "drums", "gain"}
+MIX_KEYS = {"music", "cues", "fx_gain", "duck", "fade"}
+
+
+def _lookup(root: Any, path: str) -> Any:
+    cur = root
+    for part in path.split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+            cur = cur[int(part)]
+        else:
+            raise KeyError(part)
+    return cur
+
+
+def resolve(at: Any, cfg: dict[str, Any], item: Any = None) -> float:
+    """A cue time: seconds, or 'path[+/-offset]' read from `item` (with `each`) or cfg.json.
+    'SC.2.0-0.12' -> cfg['SC'][2][0] - 0.12."""
+    if isinstance(at, int | float) and not isinstance(at, bool):
+        return float(at)
+    m = _AT.match(str(at))
+    if not m:
+        raise ValueError(f"bad cue time {at!r}: use seconds or a cfg.json path like SC.2.0+0.1")
+    path, sign, off = m[1], m[2], m[3]
+    for root in ([item] if item is not None else []) + [cfg]:
+        try:
+            value = _lookup(root, path)
+        except KeyError:
+            continue
+        if isinstance(value, int | float) and not isinstance(value, bool):
+            return float(value) + (float(off) if sign == "+" else -float(off) if sign else 0.0)
+        raise ValueError(f"cue time {at!r}: {path} is not a number in cfg.json")
+    raise ValueError(f"cue time {at!r}: {path} is not in cfg.json")
+
+
+def cue_times(cue: dict[str, Any], cfg: dict[str, Any]) -> list[float]:
+    """Every start time of one cue (several with `each` and/or `repeat`)."""
+    items = _lookup(cfg, cue["each"]) if "each" in cue else [None]
+    if not isinstance(items, list):
+        raise ValueError(f"each: {cue['each']} is not a list in cfg.json")
+    repeat, step = int(cue.get("repeat", 1)), float(cue.get("step", 0))
+    return [resolve(cue["at"], cfg, item) + k * step for item in items for k in range(repeat)]
+
+
+def problems(spec: Any) -> list[str]:
+    """What is wrong with a `mix:` block without building it (unknown sounds or keys, bad
+    times). Paths into cfg.json are only checked for syntax: cfg.json may not exist yet."""
+    if not isinstance(spec, dict):
+        return ["mix: must be a mapping"]
+    out = [f"mix: unknown key {k!r}" for k in spec if k not in MIX_KEYS]
+    music = spec.get("music")
+    if music is not None:
+        if not isinstance(music, dict):
+            out.append("mix.music must be a mapping")
+        else:
+            out += [f"mix.music: unknown key {k!r}" for k in music if k not in MUSIC_KEYS]
+            if not isinstance(music.get("bpm"), int | float) or music["bpm"] <= 0:
+                out.append("mix.music.bpm must be a positive number")
+            chords = music.get("chords")
+            if not (isinstance(chords, list) and chords and all(isinstance(c, list) and c for c in chords)):
+                out.append("mix.music.chords must be a list of MIDI-note lists")
+    cues = spec.get("cues", [])
+    if not isinstance(cues, list):
+        return [*out, "mix.cues must be a list"]
+    for i, cue in enumerate(cues):
+        where = f"mix.cues[{i}]"
+        if not isinstance(cue, dict):
+            out.append(f"{where} must be a mapping")
+            continue
+        out += [f"{where}: unknown key {k!r}" for k in cue if k not in CUE_KEYS]
+        if cue.get("sound") not in SOUNDS:
+            out.append(f"{where}: unknown sound {cue.get('sound')!r} (choose from {', '.join(SOUNDS)})")
+        if "at" not in cue:
+            out.append(f"{where}: missing at")
+        elif not (isinstance(cue["at"], int | float) or _AT.match(str(cue["at"]))):
+            out.append(f"{where}: bad time {cue['at']!r}")
+    return out
+
+
+def build(folder: str | Path, spec: dict[str, Any]) -> Path:
+    """Write <folder>/mix.wav from vo.wav, cfg.json and a `mix:` block."""
+    import json
+
+    import soundfile as sf
+
+    folder = Path(folder)
+    bad = problems(spec)
+    if bad:
+        raise ValueError("; ".join(bad))
+    cfg = json.loads((folder / "cfg.json").read_text(encoding="utf-8"))
+    audio, sr = sf.read(str(folder / "vo.wav"), dtype="float32")
+    audio = np.asarray(audio)
+    voice = resample(audio.mean(axis=1) if audio.ndim == 2 else audio, int(sr))
+    n = max(len(voice), int(float(cfg.get("T", 0)) * SR))
+    voice = np.pad(voice, (0, n - len(voice)))
+
+    music = None
+    m = spec.get("music")
+    if m:
+        start = resolve(m.get("from", 0), cfg)
+        end = resolve(m["to"], cfg) if "to" in m else None
+        music = bed(n / SR, m["bpm"], m["chords"], start=start, end=end, drums=m.get("drums", True))
+    fx = np.zeros(n)
+    count = 0
+    for cue in spec.get("cues", []):
+        sound = SOUNDS[cue["sound"]](**cue.get("args", {}))
+        for at in cue_times(cue, cfg):
+            place(fx, at, sound, float(cue.get("gain", 1.0)))
+            count += 1
+    out = mixdown(voice, music, fx, music_gain=float(m.get("gain", 0.3)) if m else 0.0,
+                  fx_gain=float(spec.get("fx_gain", 0.42)), duck_depth=float(spec.get("duck", 0.45)),
+                  fade=float(spec.get("fade", 1.1)))
+    path = write(folder / "mix.wav", out)
+    print(f"mix: {'music + ' if music is not None else ''}{count} sound cues -> {path}")
+    return path
+
+
+def apply(folder: str | Path, script: Any) -> Path | None:
+    """For builders: write mix.wav if the episode's script has a `mix:` block."""
+    spec = getattr(script, "MIX", None)
+    return build(folder, spec) if spec else None
