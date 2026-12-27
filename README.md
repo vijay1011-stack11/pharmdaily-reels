@@ -74,6 +74,7 @@ python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
 python -m reels cover --all
 python -m reels srt dotd vancomycin                  # -> vancomycin.srt, captions for Instagram's upload
+python -m reels timing dotd vancomycin               # -> timing.png: waveform, silences, caption boundaries
 python -m reels check                                # validate every episode without rendering (or: check dotd gtn)
 python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
@@ -112,6 +113,14 @@ cover:
 
 `reels srt` writes the same captions the scene shows as an `.srt` file (upload it with the reel for
 accessible, translatable captions). Word-by-word captions are joined back into short lines.
+
+### Debug caption timing
+
+When a caption appears early or late, `reels timing <format> <episode>` saves `timing.png` next to the episode:
+the voice track's waveform (10 seconds a row), the silences the caption timing snaps to shaded in orange, and every
+caption's start line and span in alternating colours with its text underneath. A boundary that sits in the middle of
+speech instead of on a silence is the one that was estimated, not snapped. It reads `vo.wav` and `cfg.json`, and
+builds them first (`--voice-only`) if they are missing. `-o` writes the picture somewhere else.
 
 ### Check before building
 
