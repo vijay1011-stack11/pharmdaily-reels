@@ -45,7 +45,7 @@ timings; voice, captions, rendering and covers are shared.
 1. **Voice.** Each sentence goes through [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline ONNX TTS). Drug names that it mispronounces are overridden with IPA from one [shared dictionary](#pronunciations). Generated sentences are cached, so a rebuild only synthesises the lines that changed.
 2. **Caption timing.** No forced aligner is used. Word and phrase boundaries are first estimated from phoneme counts, then snapped to silences detected in the generated audio.
 3. **Scenes.** Animations are keyed to spoken words rather than fixed timestamps, so editing the script retimes the whole video.
-4. **Render.** Chromium steps through the page frame by frame, on two pages at once: each page draws a contiguous half of the frames into its own video segment, and the halves are joined in order (about 1.3–1.6× faster on a 2-core machine; `--workers 1` turns it off). ffmpeg muxes the frames with the voice track and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
+4. **Render.** Chromium steps through the page frame by frame, on two pages at once: each page draws a contiguous half of the frames into its own video segment, and the halves are joined in order (about 1.3–1.6× faster on a 2-core machine; `--workers 1` turns it off). ffmpeg muxes the frames with the soundtrack (the voice, or voice + music + sound effects when the episode has a [mix](#music-and-sound-effects)) and normalises loudness to −14 LUFS (skipped when the voice track, or the rendered span of it, is silent, since loudnorm cannot measure silence).
 
 ## Reel formats
 
@@ -145,6 +145,27 @@ ph:
 ```
 
 Changing the shared file changes every episode that says the word, the next time it is built.
+
+### Music and sound effects
+
+An episode can add a music bed and sound effects under its voice with a `mix:` block in `script.yaml`.
+Everything is synthesised by `core/mix.py` (no samples, nothing to license). The builder writes `mix.wav`
+next to `vo.wav`, and the renderer uses it whenever it is at least as new as the voice track:
+
+```yaml
+mix:
+  music: {bpm: 112, chords: [[57, 60, 64], [53, 57, 60]], from: SC.1.0, gain: 0.3}
+  cues:
+    - {sound: whoosh, at: SC.2.0-0.12, gain: 0.45}          # just before scene 2
+    - {sound: pop, at: CAP.7.0, args: {freq: 600}}          # when caption 7 appears
+    - {sound: tick, each: rounds, at: cd, repeat: 6, step: 0.3}   # every countdown
+```
+
+`at` is seconds, or a path into `cfg.json` with an optional offset, so cues move with the voice when the script
+changes. With `each`, the path is read from every item of that list. Sounds: kick, hat, clap, pluck, chime, ding,
+pop, tick, whoosh, riser, boom, splat, gavel, heartbeat. The music is lowered while the voice speaks (`duck`,
+default 0.45), and music and effects fade out over the last `fade` seconds (default 1.1). `reels check` validates
+the block.
 
 ### Voice cache
 

@@ -23,6 +23,7 @@ Rules for this list:
 - [x] `CONTRIBUTING.md`: how to add an episode and how to add a new format, with a minimal example format (#43)
 - [x] Pre-commit config (ruff, end-of-file, trailing whitespace) and a note in the README (#45)
 - [x] GitHub issue and PR templates (#47)
+- [x] Shared music + sound-effects mix: `mix:` block in script.yaml -> mix.wav, used by the renderer (#51)
 - [x] Debug plot: `python -m reels timing <format> <episode>` saves a PNG of the waveform with caption boundaries and detected silences (#49)
 - [ ] CLI: `--fps` and `--span` pass-through for `reels build`, with a quick `--preview` (half resolution, 15 fps)
 - [ ] Render: retry a frame once if the page throws, and report the scene time that failed
