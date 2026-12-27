@@ -25,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
+from core import mix
 from core.captions import time_chunks
 from core.render import render
 from core.script import load, phrase_lines
@@ -96,9 +97,12 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
 
     folder = Path(a.episode).resolve()
-    build_voice(load(folder), folder)
+    script = load(folder)
+    build_voice(script, folder)
     if a.voice_only:
         return
+    if not a.stills:
+        mix.apply(folder, script)   # mix.wav, if script.yaml has a mix: block
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4",
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 

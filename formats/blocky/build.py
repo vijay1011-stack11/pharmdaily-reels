@@ -27,6 +27,7 @@ import argparse
 import json
 from pathlib import Path
 
+from core import mix
 from core.captions import parse_words, time_chunks
 from core.render import render
 from core.script import load
@@ -78,9 +79,12 @@ def main(argv=None) -> None:
     folder = Path(a.episode).resolve()
     if not (FORMAT_DIR / "node_modules" / "three").exists():
         raise SystemExit(f"Three.js not installed. Run: cd {FORMAT_DIR} && npm install")
-    build_voice(load(folder), folder)
+    script = load(folder)
+    build_voice(script, folder)
     if a.voice_only:
         return
+    if not a.stills:
+        mix.apply(folder, script)   # mix.wav, if script.yaml has a mix: block
     render(folder / "scene.html", a.out or folder / f"{folder.name}.mp4", **RENDER_OPTS,
            stills=[float(x) for x in a.stills.split(",")] if a.stills else None)
 
