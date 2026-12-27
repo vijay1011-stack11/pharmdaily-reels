@@ -9,6 +9,7 @@
     python -m reels cover dotd vancomycin             -> cover.png + cover_grid.png (spec in script.yaml)
     python -m reels cover --all
     python -m reels srt dotd vancomycin               -> vancomycin.srt (captions for Instagram upload)
+    python -m reels timing dotd vancomycin            -> timing.png (waveform, silences, caption boundaries)
     python -m reels check                             validate every episode without rendering (or: check dotd gtn)
     python -m reels doctor                            check ffmpeg, Chromium, Kokoro model, Blocky node_modules
 
@@ -138,6 +139,15 @@ def cmd_srt(a: argparse.Namespace) -> None:
     export(folder, a.out)
 
 
+def cmd_timing(a: argparse.Namespace) -> None:
+    from core.timing import export
+
+    folder = resolve(a.format, a.episode)
+    if not ((folder / "cfg.json").exists() and (folder / "vo.wav").exists()):   # needs the voice track
+        run(a.format, folder, ["--voice-only"])
+    export(folder, a.out)
+
+
 def cmd_check(a: argparse.Namespace) -> int:
     from reels import check
 
@@ -173,6 +183,10 @@ def main(argv: list[str] | None = None) -> int | None:
     s.add_argument("format")
     s.add_argument("episode")
     s.add_argument("-o", "--out", help="output .srt (default: <episode>/<episode>.srt)")
+    m = sub.add_parser("timing", help="plot the voice waveform with detected silences and caption boundaries")
+    m.add_argument("format")
+    m.add_argument("episode")
+    m.add_argument("-o", "--out", help="output png (default: <episode>/timing.png)")
     k = sub.add_parser("check", help="validate episodes without rendering (default: all of them)")
     k.add_argument("format", nargs="?")
     k.add_argument("episode", nargs="?")
@@ -189,6 +203,8 @@ def main(argv: list[str] | None = None) -> int | None:
         cmd_cover(a)
     elif a.cmd == "srt":
         cmd_srt(a)
+    elif a.cmd == "timing":
+        cmd_timing(a)
     elif a.cmd == "check":
         return cmd_check(a)
     elif a.cmd == "doctor":
