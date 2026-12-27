@@ -246,7 +246,7 @@ def mixdown(voice: np.ndarray, music: np.ndarray | None = None, fx: np.ndarray |
     vpeak = float(np.abs(voice).max()) if n else 0.0
     out = (voice / vpeak * 0.85 if vpeak > 0 else voice) + bg
     peak = float(np.abs(out).max()) if n else 0.0
-    return out / peak * PEAK if peak > 0 else out
+    return np.asarray(out / peak * PEAK if peak > 0 else out)
 
 
 def write(path: str | Path, mono: np.ndarray) -> Path:
