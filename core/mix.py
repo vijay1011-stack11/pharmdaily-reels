@@ -281,7 +281,9 @@ def _lookup(root: Any, path: str) -> Any:
 def resolve(at: Any, cfg: dict[str, Any], item: Any = None) -> float:
     """A cue time: seconds, or 'path[+/-offset]' read from `item` (with `each`) or cfg.json.
     'SC.2.0-0.12' -> cfg['SC'][2][0] - 0.12."""
-    if isinstance(at, int | float) and not isinstance(at, bool):
+    if isinstance(at, bool):
+        raise ValueError(f"bad cue time {at!r}: use seconds or a cfg.json path like SC.2.0+0.1")
+    if isinstance(at, int | float):
         return float(at)
     m = _AT.match(str(at))
     if not m:
@@ -337,7 +339,7 @@ def problems(spec: Any) -> list[str]:
             out.append(f"{where}: unknown sound {cue.get('sound')!r} (choose from {', '.join(SOUNDS)})")
         if "at" not in cue:
             out.append(f"{where}: missing at")
-        elif not (isinstance(cue["at"], int | float) or _AT.match(str(cue["at"]))):
+        elif isinstance(cue["at"], bool) or not (isinstance(cue["at"], int | float) or _AT.match(str(cue["at"]))):
             out.append(f"{where}: bad time {cue['at']!r}")
     return out
 
