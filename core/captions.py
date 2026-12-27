@@ -35,9 +35,11 @@ PUNCT = ",.:?!;"
 Chunk = tuple[str, str]
 
 
-def silences(audio: np.ndarray, threshold_db: float = -37, min_len: float = 0.08) -> list[float]:
-    """Midpoints (seconds) of the gaps inside a clip that are at least `min_len` long."""
-    win = int(0.01 * SR)
+def silence_spans(audio: np.ndarray, threshold_db: float = -37, min_len: float = 0.08,
+                  sr: int = SR) -> list[tuple[float, float]]:
+    """(start, end) seconds of the gaps inside a clip that are at least `min_len` long.
+    Silence before the first sound and after the last one is not a gap and is left out."""
+    win = int(0.01 * sr)
     loud = np.convolve((np.abs(audio) > db(threshold_db)).astype(float),
                        np.ones(win) / win, "same") > 0.02
     out, i, n = [], 0, len(loud)
@@ -48,10 +50,15 @@ def silences(audio: np.ndarray, threshold_db: float = -37, min_len: float = 0.08
         j = i
         while j < n and not loud[j]:
             j += 1
-        if (j - i) / SR >= min_len and i > 0 and j < n:   # inner gaps only
-            out.append((i + j) / 2 / SR)
+        if (j - i) / sr >= min_len and i > 0 and j < n:   # inner gaps only
+            out.append((i / sr, j / sr))
         i = j
     return out
+
+
+def silences(audio: np.ndarray, threshold_db: float = -37, min_len: float = 0.08) -> list[float]:
+    """Midpoints (seconds) of the gaps inside a clip that are at least `min_len` long."""
+    return [(s + e) / 2 for s, e in silence_spans(audio, threshold_db, min_len)]
 
 
 def time_chunks(clip: Clip, chunks: list[Chunk], voice: Voice, *,
