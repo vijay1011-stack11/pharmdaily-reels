@@ -22,7 +22,8 @@ The renderer uses mix.wav instead of vo.wav when it is at least as new as vo.wav
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from pathlib import Path
 
 import numpy as np
 
@@ -158,3 +159,98 @@ SOUNDS: dict[str, Sound] = {
     "pop": pop, "tick": tick, "whoosh": whoosh, "riser": riser, "boom": boom, "splat": splat,
     "gavel": gavel, "heartbeat": heartbeat,
 }
+
+
+# --- music bed, ducking, mixdown ---------------------------------------------------------
+
+def place(buf: np.ndarray, at: float, sound: np.ndarray, gain: float = 1.0) -> None:
+    """Add `sound` into `buf` starting at `at` seconds; whatever falls outside is cut."""
+    i = int(round(at * SR))
+    if i < 0:
+        sound, i = sound[-i:], 0
+    n = min(len(sound), len(buf) - i)
+    if n > 0:
+        buf[i:i + n] += sound[:n] * gain
+
+
+def bed(total: float, bpm: float, chords: Sequence[Sequence[float]], *,
+        start: float = 0.0, end: float | None = None, drums: bool = True) -> np.ndarray:
+    """A looping music bed: kick and clap on the beat, hats on the off-beats, a plucked
+    arpeggio and a soft pad over `chords` (MIDI notes, one chord per bar). Silent outside
+    start..end. Level is about 1 at the peaks; the mix scales it."""
+    out = np.zeros(int(total * SR))
+    if not chords:
+        return out
+    end = total if end is None else min(end, total)
+    half = 60 / bpm / 2
+    i = 0
+    while start + i * half < end:
+        at = start + i * half
+        chord = chords[(i // 8) % len(chords)]
+        if drums:
+            if i % 2 == 0:
+                place(out, at, kick(), 0.55)
+            if i % 4 == 2:
+                place(out, at, clap(), 0.22)
+            place(out, at, hat(), 0.16 if i % 2 else 0.08)
+        place(out, at, pluck(hz(chord[[0, 2, 1, 2][i % 4] % len(chord)] + 12)), 0.13)
+        if i % 8 == 0:                                   # pad + bass, one bar long
+            bar = min(half * 8, end - at)
+            t = _t(bar)
+            if len(t):
+                swell = np.minimum(1, t * 3) * np.minimum(1, (bar - t) * 4)
+                pad = sum(np.sin(2 * np.pi * hz(n) * t + 0.3 * np.sin(2 * np.pi * 5 * t)) for n in chord)
+                place(out, at, pad * swell, 0.06)
+                place(out, at, np.sin(2 * np.pi * hz(chord[0] - 24) * t) * swell, 0.16)
+        i += 1
+    return out
+
+
+def envelope(x: np.ndarray, seconds: float = 0.12) -> np.ndarray:
+    """Moving average of |x| over `seconds` (centred)."""
+    w = max(1, int(seconds * SR))
+    c = np.concatenate([[0.0], np.cumsum(np.abs(x))])
+    lo = np.clip(np.arange(len(x)) - w // 2, 0, len(x))
+    hi = np.clip(np.arange(len(x)) + (w - w // 2), 0, len(x))
+    return np.asarray((c[hi] - c[lo]) / w)
+
+
+def duck(voice: np.ndarray, depth: float = 0.45, ref: float = 0.05) -> np.ndarray:
+    """Gain curve for the music: 1 in silence, down to 1 - depth while the voice speaks."""
+    return np.asarray(1 - depth * np.clip(envelope(voice) / ref, 0, 1))
+
+
+def resample(x: np.ndarray, sr: int) -> np.ndarray:
+    """Linear resampling to the mix rate (speech at 24 kHz -> 48 kHz)."""
+    if sr == SR or not len(x):
+        return np.asarray(x, dtype=float)
+    n = int(round(len(x) * SR / sr))
+    return np.asarray(np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x))
+
+
+def mixdown(voice: np.ndarray, music: np.ndarray | None = None, fx: np.ndarray | None = None, *,
+            music_gain: float = 0.3, fx_gain: float = 0.42, duck_depth: float = 0.45,
+            fade: float = 1.1) -> np.ndarray:
+    """Voice at full level, music ducked under it, effects on top, a fade-out over the last
+    `fade` seconds for music and effects, peak-normalised. All inputs at SR, same length."""
+    n = len(voice)
+    bg = np.zeros(n)
+    if music is not None:
+        bg += music[:n] * music_gain * duck(voice, duck_depth)
+    if fx is not None:
+        bg += fx[:n] * fx_gain
+    if fade > 0:
+        bg *= np.minimum(1, (n - np.arange(n)) / (fade * SR))
+    vpeak = float(np.abs(voice).max()) if n else 0.0
+    out = (voice / vpeak * 0.85 if vpeak > 0 else voice) + bg
+    peak = float(np.abs(out).max()) if n else 0.0
+    return out / peak * PEAK if peak > 0 else out
+
+
+def write(path: str | Path, mono: np.ndarray) -> Path:
+    """Write a 48 kHz stereo wav (both channels the same)."""
+    import soundfile as sf
+
+    path = Path(path)
+    sf.write(str(path), np.stack([mono, mono], axis=1).astype(np.float32), SR)
+    return path
