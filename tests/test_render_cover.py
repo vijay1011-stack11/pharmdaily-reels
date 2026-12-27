@@ -189,3 +189,29 @@ def test_render_cli_rejects_bad_span(capsys):
     with pytest.raises(SystemExit):
         core.render.main(["scene.html", "--span", "2-4"])
     assert "START:END" in capsys.readouterr().err
+
+
+# --- soundtrack: mix.wav or vo.wav -----------------------------------------------------
+
+def test_pick_audio_is_the_voice_without_a_mix(tmp_path):
+    (tmp_path / "vo.wav").write_bytes(b"")
+    assert core.render.pick_audio(tmp_path) == tmp_path / "vo.wav"
+
+
+def test_pick_audio_prefers_an_up_to_date_mix(tmp_path):
+    import os
+    (tmp_path / "vo.wav").write_bytes(b"")
+    (tmp_path / "mix.wav").write_bytes(b"")
+    os.utime(tmp_path / "vo.wav", (1000, 1000))
+    os.utime(tmp_path / "mix.wav", (2000, 2000))
+    assert core.render.pick_audio(tmp_path) == tmp_path / "mix.wav"
+
+
+def test_pick_audio_skips_a_mix_older_than_the_voice(tmp_path, capsys):
+    import os
+    (tmp_path / "vo.wav").write_bytes(b"")
+    (tmp_path / "mix.wav").write_bytes(b"")
+    os.utime(tmp_path / "mix.wav", (1000, 1000))
+    os.utime(tmp_path / "vo.wav", (2000, 2000))
+    assert core.render.pick_audio(tmp_path) == tmp_path / "vo.wav"
+    assert "older than vo.wav" in capsys.readouterr().out

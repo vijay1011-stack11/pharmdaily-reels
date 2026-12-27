@@ -92,6 +92,27 @@ def test_main_passes_stills_and_output_to_render(episode, monkeypatch):
     assert calls == [(episode / "scene.html", "x.mp4", {"stills": [1.0, 2.5]})]
 
 
+def test_main_writes_mix_wav_before_rendering(episode, monkeypatch):
+    pytest.importorskip("soundfile")
+    script = episode / "script.yaml"
+    script.write_text(script.read_text(encoding="utf-8") + "mix:\n  cues:\n    - {sound: pop, at: CAP.1.0}\n",
+                      encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(build, "render", lambda *a, **k: seen.append((episode / "mix.wav").exists()))
+    build.main([str(episode)])
+    assert seen == [True]
+
+
+def test_main_skips_the_mix_for_stills_and_voice_only(episode, monkeypatch):
+    script = episode / "script.yaml"
+    script.write_text(script.read_text(encoding="utf-8") + "mix:\n  cues:\n    - {sound: pop, at: 0.5}\n",
+                      encoding="utf-8")
+    monkeypatch.setattr(build, "render", lambda *a, **k: None)
+    build.main([str(episode), "--stills", "1"])
+    build.main([str(episode), "--voice-only"])
+    assert not (episode / "mix.wav").exists()
+
+
 @pytest.mark.browser
 def test_scene_draws_the_caption_for_t(episode):
     pw = pytest.importorskip("playwright.sync_api")

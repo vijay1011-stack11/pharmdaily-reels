@@ -163,6 +163,15 @@ def test_cover_is_optional(episode):
     assert check.check(episode(SCRIPT.split("cover:")[0])) == []
 
 
+def test_good_mix_block(episode):
+    assert check.check(episode(SCRIPT + "mix:\n  cues:\n    - {sound: pop, at: CAP.0.0}\n")) == []
+
+
+def test_bad_mix_block_is_reported(episode):
+    problems = check.check(episode(SCRIPT + "mix:\n  cues:\n    - {sound: kazoo, at: 1}\n"))
+    assert len(problems) == 1 and "unknown sound 'kazoo'" in problems[0]
+
+
 def test_broken_yaml_still_checks_the_scene(episode):
     problems = check.check(episode('lines: ["a', "<p></p>"))
     assert len(problems) == 2
