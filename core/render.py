@@ -3,7 +3,8 @@
 Every reel format draws itself in a browser page that exposes one function,
 `render(t)` (or `renderAt(t)`), which paints the frame for time t in seconds.
 This module steps Chromium through those frames and pipes the screenshots
-into ffmpeg together with the voice track.
+into ffmpeg together with the soundtrack (vo.wav, or mix.wav when the episode
+has music and sound effects: see core/mix.py).
 
 What it unifies (each format used to carry its own copy):
 - serves the scene folder over a local HTTP server, so ES modules / Three.js
@@ -81,6 +82,19 @@ def is_silent(audio: Path, start: float = 0.0, dur: float | None = None,
     if data.size == 0:
         return True
     return float(np.abs(data).max()) < 10 ** (threshold_db / 20)
+
+
+def pick_audio(folder: Path) -> Path:
+    """The soundtrack to use: mix.wav (voice + music + effects, see core.mix) when it is at
+    least as new as vo.wav, otherwise vo.wav. A mix.wav older than the voice is stale (the
+    voice was rebuilt without a new mix) and is ignored with a warning."""
+    vo, mix = folder / "vo.wav", folder / "mix.wav"
+    if not mix.exists():
+        return vo
+    if vo.exists() and mix.stat().st_mtime < vo.stat().st_mtime:
+        print("mix.wav is older than vo.wav: using the voice track only")
+        return vo
+    return mix
 
 
 def ffmpeg_cmd(audio: Path, out: Path, fps: int = FPS,
@@ -265,12 +279,13 @@ def render(scene: str | Path, out: str | Path = "out.mp4", *,
            workers: int = WORKERS) -> None:
     """Render `scene` to `out` (only the seconds in `span`, if given), drawing frames on
     `workers` browser pages in parallel.
-    cfg.json and vo.wav default to the scene's folder.
+    cfg.json and the soundtrack default to the scene's folder (mix.wav if it is up to date,
+    else vo.wav: see pick_audio).
     `root` is the folder served over HTTP (default: the scene's folder); set it higher
     when the scene loads shared files from a parent, e.g. ../../node_modules."""
     scene = Path(scene).resolve()
     cfg_path = Path(cfg) if cfg else scene.parent / "cfg.json"
-    audio = Path(audio) if audio else scene.parent / "vo.wav"
+    audio = Path(audio) if audio else pick_audio(scene.parent)
     data = json.loads(cfg_path.read_text(encoding="utf-8"))
     asyncio.run(_render(scene, data, audio, Path(out).resolve(),
                         stills=stills, webgl=webgl, fps=fps,
@@ -294,7 +309,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("scene", help="scene HTML file")
     ap.add_argument("-o", "--out", default="out.mp4")
     ap.add_argument("--cfg", help="timing file (default: cfg.json next to the scene)")
-    ap.add_argument("--audio", help="voice track (default: vo.wav next to the scene)")
+    ap.add_argument("--audio", help="soundtrack (default: mix.wav next to the scene if up to date, else vo.wav)")
     ap.add_argument("--stills", help="comma-separated times; saves PNGs instead of a video")
     ap.add_argument("--webgl", action="store_true", help="enable WebGL (Three.js scenes)")
     ap.add_argument("--fps", type=int, default=FPS)

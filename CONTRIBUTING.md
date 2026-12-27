@@ -124,6 +124,11 @@ render(folder / "scene.html", out, stills=...)        # core.render: Chromium fr
 Pacing (gaps between sentences and scenes, how long the end holds) is the part formats differ in; keep it in
 constants at the top of `build.py`.
 
+**Music and sound effects** need nothing in `build.py` beyond one call after the voice:
+`mix.apply(folder, script)` writes `mix.wav` when the episode's `script.yaml` has a `mix:` block (see the
+README), and `core.render` picks it up. Cue times are paths into your `cfg.json` (`SC.2.0`, `rounds.0.cd`), so
+give the moments a sound should land on a place in `cfg.json`.
+
 ### What `scene.html` must provide
 
 - A 1080×1920 page that defines **`window.render(t)`** (or `window.renderAt(t)`) and draws the frame for time

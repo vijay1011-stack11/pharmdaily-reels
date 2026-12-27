@@ -9,7 +9,8 @@ For each episode it checks that
   forgiving, so a typo there would otherwise be spoken and captioned as it is written;
 - scene.html defines render(t) or renderAt(t), which core/render.py needs;
 - every id in the cover's `hide` list exists in the scene (core/cover.py ignores unknown ids,
-  so a typo leaves the captions on the cover).
+  so a typo leaves the captions on the cover);
+- the optional `mix:` block names known sounds and well-formed cue times (core/mix.py).
 
 The scene is read as text, not run: an id built from pieces in JavaScript isn't seen.
 Exits with status 1 if any episode has a problem.
@@ -21,6 +22,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+from core import mix
 from core.script import load, phrase_problems, word_problems
 
 _ASSIGNED = re.compile(r"\bwindow\.(?:render|renderAt)\s*=(?![=>])")
@@ -150,6 +152,8 @@ def check(folder: str | Path) -> list[str]:
         out.append(f"script does not load: {e}")
     if script is not None:
         out += script_problems(script)
+        if getattr(script, "MIX", None) is not None:
+            out += mix.problems(script.MIX)
 
     path = folder / "scene.html"
     if not path.exists():
