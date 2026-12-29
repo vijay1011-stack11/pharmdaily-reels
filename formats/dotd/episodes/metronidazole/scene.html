@@ -273,4 +273,8 @@ window.render=function(t){let i=SC.findIndex(s=>t<s[1]);if(i<0)i=SC.length-1;g.s
  if(i>1){const s=SC[i][0],p=P(t,s,.36);if(p<1){ // circular wipe from previous
   const q=tmp.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(cv,0,0);FN[i-1](SC[i][0]-.001);const r=eio(p)*1250;g.save();g.beginPath();g.arc(540,860,Math.max(r,.1),0,T2);g.clip();g.drawImage(tmp,0,0);g.restore();circ(540,860,r,null,TEAL,22*(1-p)+4)}}
  chrome(t);cap(t)};
+// cover (core/cover.py `call: coverRender()`): the hook frame without captions or the header,
+// a dark band where the header was and a DRUG OF THE DAY pill inside Instagram's 3:4 grid crop
+window.coverRender=function(){const c0=cap,h0=chrome;cap=chrome=()=>{};render(1.0);cap=c0;chrome=h0;
+ g.fillStyle='rgba(6,7,10,.95)';g.fillRect(0,0,1080,150);pill('DRUG OF THE DAY',540,1560,46,1,TEAL,'#0c1c1c')};
 </script></body></html>

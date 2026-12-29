@@ -43,7 +43,7 @@ lines:
     - "[Comment your answer,|*Comment* your answer,] / [and follow pharm daily.|and follow *@pharm._daily*]"
 
 cover:
-  t: 1.0
+  call: coverRender()   # captions and header are drawn on the canvas, so hide: can't remove them
 
 # Music and sound effects (core/mix.py), ported from the reel's own mix script.
 # CAP.n is the n-th caption of the whole reel: scene 0 is CAP.0-6, 1 is 7-8, 2 is 9-13,
