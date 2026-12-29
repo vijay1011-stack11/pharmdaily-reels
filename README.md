@@ -161,7 +161,7 @@ mix:
     - {sound: tick, each: rounds, at: cd, repeat: 6, step: 0.3}   # every countdown
 ```
 
-`at` is seconds, or a path into `cfg.json` with an optional offset, so cues move with the voice when the script
+`at` is seconds, or a path into `cfg.json` with an optional offset (see `formats/dotd/episodes/metronidazole`), so cues move with the voice when the script
 changes. With `each`, the path is read from every item of that list. Sounds: kick, hat, clap, pluck, chime, ding,
 pop, tick, whoosh, riser, boom, splat, gavel, heartbeat. The music is lowered while the voice speaks (`duck`,
 default 0.45), and music and effects fade out over the last `fade` seconds (default 1.1). `reels check` validates
@@ -238,7 +238,7 @@ on every push and pull request.
 - [x] `core/voice.py`: shared TTS wrapper and pronunciation overrides
 - [x] `core/captions.py`: one caption-timing algorithm for phrase and word captions
 - [x] `core/render.py`: shared Chromium → ffmpeg renderer
-- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN and Vancomycin with custom animated scenes; episodes can override pacing in `script.yaml`)
+- [x] Drug of the Day: `formats/dotd` (Atorvastatin on the card template, GTN, Vancomycin and Metronidazole with custom animated scenes; episodes can override pacing in `script.yaml`, including a different pause after each scene)
 - [x] Q&A Quiz: `formats/qa` (3 questions, countdown ticks + ding)
 - [x] Split: `formats/split` (Aspirin vs Paracetamol, side-by-side patients + verdict table)
 - [x] Guess the Drug: `formats/gtd` (Atropine, word-highlight captions + 3-2-1 countdown)
