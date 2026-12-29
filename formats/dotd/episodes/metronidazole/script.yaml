@@ -1,0 +1,46 @@
+about: |
+  Drug of the Day: Metronidazole (custom Canvas scene, posted 25 Dec 2026).
+
+  Hook: one medicine for infections in the mouth and the gut. Then reveal, mechanism
+  (anaerobes burst, aerobes shielded), uses (a capsule travels down the body), adverse
+  effects, and a New Year party question whose answer goes in the pinned comment.
+  Everything is drawn in scene.html from these captions; each scene's pause is set below.
+
+voice: "af_heart"
+speed: 1.17
+first_lead: 0.1
+lead: 0.12
+sent_gap: 0.16
+tail: [0.35, 0.75, 0.6, 0.55, 0.5]
+end_hold: 2.0
+cap_hold: 0.16
+
+lines:
+  # 0 hook: mouth / gut split screen, mystery capsule
+  - - "Ever wondered how / [the same medicine|the *same medicine*] / can treat infections / [in your mouth|in your *mouth*] / [and your gut?|and your *gut?*]"
+    - "What's so special / [about this drug?|about *this drug?*]"
+  # 1 reveal
+  - - "[Meet Metronidazole!|Meet *Metronidazole!*]"
+    - "[A nitroimidazole.|A *nitroimidazole.*]"
+  # 2 mechanism
+  - - "[It's selectively toxic|It's *selectively toxic*] / [to anaerobes|to *anaerobes*] / [and microaerophiles.|and *microaerophiles.*]"
+    - "Aerobic bacteria / [are not affected.|are *not affected.*]"
+  # 3 uses: the capsule travels down the body
+  - - "It treats / [brain abscess,|*brain abscess,*]"
+    - "[A N U G in the gums,|*ANUG* in the gums,]"
+    - "[H pylori,|*H. pylori,*] / [in combination therapy,|in *combination* therapy,]"
+    - "[amoebiasis,|*amoebiasis,*] / [giardiasis,|*giardiasis,*] / [C difficile colitis,|*C. difficile* colitis,]"
+    - "[and trichomoniasis.|and *trichomoniasis.*]"
+  # 4 adverse effects
+  - - "[Nausea,|*Nausea,*] / [metallic taste|*metallic taste*] / [and abdominal cramps|and *abdominal cramps*] / are common."
+    - "Prolonged use can cause / [peripheral neuropathy.|*peripheral neuropathy.*]"
+    - "Repeated courses, / [leukopenia.|*leukopenia.*]"
+    - "It also reduces / [lithium elimination.|*lithium* elimination.]"
+  # 5 your turn: New Year party question
+  - - "[Now your turn.|Now *your turn.*]"
+    - "A patient on metronidazole / is going to a / [New Year party.|*New Year party.*]"
+    - "What should / [they avoid?|they *avoid?*]"
+    - "[Comment your answer,|*Comment* your answer,] / [and follow pharm daily.|and follow *@pharm._daily*]"
+
+cover:
+  t: 1.0
