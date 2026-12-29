@@ -4,8 +4,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from conftest import hush, tone
+from conftest import ROOT, hush, tone
+from core import mix
 from core import voice as voice_mod
+from core.script import load
 from formats.dotd import build
 
 
@@ -59,3 +61,54 @@ def test_tail_list_too_short_is_an_error(engine, tmp_path):
 def test_tail_helper():
     assert build.tail({"TAIL": 0.2}, 5) == 0.2
     assert build.tail({"TAIL": [0.1, 0.4]}, 1) == 0.4
+
+
+# --- real episodes ----------------------------------------------------------------------
+
+EPISODES = sorted(p for p in (ROOT / "formats/dotd/episodes").iterdir() if p.is_dir())
+METRO = ROOT / "formats/dotd/episodes/metronidazole"
+
+
+def test_metronidazole_scenes_and_captions(engine, tmp_path):
+    cfg = build.build_voice(load(METRO), tmp_path)
+    per_scene = [sum(1 for c in cfg["CAP"] if c[3] == si) for si in range(len(cfg["SC"]))]
+    assert per_scene == [7, 2, 5, 9, 10, 8]      # scene.html reads captions by index within each scene
+
+
+def test_metronidazole_pauses_follow_its_tail_list(engine, tmp_path):
+    s = load(METRO)
+    cfg = build.build_voice(s, tmp_path)
+    ends = [max(c[1] for c in cfg["CAP"] if c[3] == si) - s.CAP_HOLD for si in range(len(cfg["SC"]))]
+    pauses = [round(end - last, 3) for (_, end), last in zip(cfg["SC"], ends, strict=True)]
+    assert pauses == [*s.TAIL, s.END_HOLD]
+
+
+@pytest.mark.parametrize("folder", [e for e in EPISODES if getattr(load(e), "MIX", None)], ids=lambda p: p.name)
+def test_every_mix_cue_lands_inside_the_reel(engine, tmp_path, folder):
+    s = load(folder)
+    cfg = build.build_voice(s, tmp_path)
+    times = [t for cue in s.MIX["cues"] for t in mix.cue_times(cue, cfg)]
+    assert times and all(0 <= t < cfg["T"] for t in times)
+    if "music" in s.MIX:
+        assert 0 <= mix.resolve(s.MIX["music"].get("from", 0), cfg) < cfg["T"]
+
+
+@pytest.mark.browser
+def test_metronidazole_scene_and_cover_draw(engine, tmp_path):
+    pytest.importorskip("playwright")
+    import shutil
+
+    from PIL import Image
+
+    from core.cover import cover
+    from core.render import render
+    ep = tmp_path / "metronidazole"
+    shutil.copytree(METRO, ep)
+    cfg = build.build_voice(load(ep), ep)
+    times = [round((a + b) / 2, 2) for a, b in cfg["SC"]]
+    render(ep / "scene.html", ep / "x.mp4", stills=times)
+    for t in times:                                  # every scene paints something, not a blank page
+        img = Image.open(ep / f"still_{t}.png").convert("L")
+        assert img.size == (1080, 1920) and max(img.getextrema()) - min(img.getextrema()) > 100
+    cover(ep, load(ep).COVER)
+    assert Image.open(ep / "cover_grid.png").size == (1080, 1440)
