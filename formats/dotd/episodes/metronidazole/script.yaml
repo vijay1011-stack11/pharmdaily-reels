@@ -1,0 +1,105 @@
+about: |
+  Drug of the Day: Metronidazole (custom Canvas scene, posted 25 Dec 2026).
+
+  Hook: one medicine for infections in the mouth and the gut. Then reveal, mechanism
+  (anaerobes burst, aerobes shielded), uses (a capsule travels down the body), adverse
+  effects, and a New Year party question whose answer goes in the pinned comment.
+  Everything is drawn in scene.html from these captions; each scene's pause is set below.
+
+voice: "af_heart"
+speed: 1.17
+first_lead: 0.1
+lead: 0.12
+sent_gap: 0.16
+tail: [0.35, 0.75, 0.6, 0.55, 0.5]
+end_hold: 2.0
+cap_hold: 0.16
+
+lines:
+  # 0 hook: mouth / gut split screen, mystery capsule
+  - - "Ever wondered how / [the same medicine|the *same medicine*] / can treat infections / [in your mouth|in your *mouth*] / [and your gut?|and your *gut?*]"
+    - "What's so special / [about this drug?|about *this drug?*]"
+  # 1 reveal
+  - - "[Meet Metronidazole!|Meet *Metronidazole!*]"
+    - "[A nitroimidazole.|A *nitroimidazole.*]"
+  # 2 mechanism
+  - - "[It's selectively toxic|It's *selectively toxic*] / [to anaerobes|to *anaerobes*] / [and microaerophiles.|and *microaerophiles.*]"
+    - "Aerobic bacteria / [are not affected.|are *not affected.*]"
+  # 3 uses: the capsule travels down the body
+  - - "It treats / [brain abscess,|*brain abscess,*]"
+    - "[A N U G in the gums,|*ANUG* in the gums,]"
+    - "[H pylori,|*H. pylori,*] / [in combination therapy,|in *combination* therapy,]"
+    - "[amoebiasis,|*amoebiasis,*] / [giardiasis,|*giardiasis,*] / [C difficile colitis,|*C. difficile* colitis,]"
+    - "[and trichomoniasis.|and *trichomoniasis.*]"
+  # 4 adverse effects
+  - - "[Nausea,|*Nausea,*] / [metallic taste|*metallic taste*] / [and abdominal cramps|and *abdominal cramps*] / are common."
+    - "Prolonged use can cause / [peripheral neuropathy.|*peripheral neuropathy.*]"
+    - "Repeated courses, / [leukopenia.|*leukopenia.*]"
+    - "It also reduces / [lithium elimination.|*lithium* elimination.]"
+  # 5 your turn: New Year party question
+  - - "[Now your turn.|Now *your turn.*]"
+    - "A patient on metronidazole / is going to a / [New Year party.|*New Year party.*]"
+    - "What should / [they avoid?|they *avoid?*]"
+    - "[Comment your answer,|*Comment* your answer,] / [and follow pharm daily.|and follow *@pharm._daily*]"
+
+cover:
+  call: coverRender()   # captions and header are drawn on the canvas, so hide: can't remove them
+
+# Music and sound effects (core/mix.py), ported from the reel's own mix script.
+# CAP.n is the n-th caption of the whole reel: scene 0 is CAP.0-6, 1 is 7-8, 2 is 9-13,
+# 3 is 14-22, 4 is 23-32, 5 is 33-40.
+mix:
+  music: {bpm: 112, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], from: SC.1.0, gain: 0.3}
+  cues:
+    # hook: a whoosh as the split screen moves to the mouth, the gut, the question
+    - {sound: whoosh, at: CAP.3.0-0.2, gain: 0.5}
+    - {sound: whoosh, at: CAP.4.0-0.2, gain: 0.5}
+    - {sound: whoosh, at: CAP.5.0-0.2, gain: 0.5}
+    # reveal: riser, boom and a rising chime chord
+    - {sound: riser, at: SC.1.0-0.9, gain: 0.3, args: {seconds: 0.9}}
+    - {sound: boom, at: SC.1.0, gain: 0.75}
+    - {sound: chime, at: SC.1.0+0.05, gain: 0.1, args: {freq: 880}}
+    - {sound: chime, at: SC.1.0+0.12, gain: 0.1, args: {freq: 1109}}
+    - {sound: chime, at: SC.1.0+0.19, gain: 0.1, args: {freq: 1319}}
+    - {sound: chime, at: SC.1.0+0.26, gain: 0.1, args: {freq: 1760}}
+    # scene cuts
+    - {sound: whoosh, at: SC.2.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.3.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.4.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.5.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    # mechanism: anaerobes and microaerophiles burst, aerobes get a shield
+    - {sound: splat, at: CAP.10.0+0.21, repeat: 5, step: 0.13, gain: 0.38}
+    - {sound: splat, at: CAP.11.0+0.38, repeat: 2, step: 0.18, gain: 0.38}
+    - {sound: chime, at: CAP.12.0, gain: 0.13, args: {freq: 988}}
+    - {sound: chime, at: CAP.13.0, gain: 0.15, args: {freq: 1319}}
+    # uses: a pop as each site lights up, a splat as its microbe bursts
+    - {sound: pop, at: CAP.15.0, gain: 0.3, args: {freq: 465}}
+    - {sound: pop, at: CAP.16.0, gain: 0.3, args: {freq: 490}}
+    - {sound: pop, at: CAP.17.0, gain: 0.3, args: {freq: 515}}
+    - {sound: pop, at: CAP.19.0, gain: 0.3, args: {freq: 565}}
+    - {sound: pop, at: CAP.20.0, gain: 0.3, args: {freq: 590}}
+    - {sound: pop, at: CAP.21.0, gain: 0.3, args: {freq: 615}}
+    - {sound: pop, at: CAP.22.0, gain: 0.3, args: {freq: 640}}
+    - {sound: splat, at: CAP.15.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.16.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.17.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.19.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.20.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.21.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.22.0+0.63, gain: 0.2}
+    # adverse effects: a low pop per tile and row
+    - {sound: pop, at: CAP.23.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.24.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.25.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.27.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.29.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.31.0, gain: 0.32, args: {freq: 330}}
+    # your turn: boom, party hat, invite, the four options, closing chime chord
+    - {sound: boom, at: CAP.33.0, gain: 0.45}
+    - {sound: pop, at: CAP.34.0-0.1, gain: 0.3, args: {freq: 600}}
+    - {sound: whoosh, at: CAP.36.0-0.3, gain: 0.35, args: {seconds: 0.4}}
+    - {sound: pop, at: CAP.37.0, repeat: 4, step: 0.1, gain: 0.26, args: {freq: 570}}
+    - {sound: chime, at: CAP.40.0, gain: 0.1, args: {freq: 784}}
+    - {sound: chime, at: CAP.40.0+0.08, gain: 0.1, args: {freq: 988}}
+    - {sound: chime, at: CAP.40.0+0.16, gain: 0.1, args: {freq: 1175}}
+    - {sound: chime, at: CAP.40.0+0.24, gain: 0.1, args: {freq: 1568}}

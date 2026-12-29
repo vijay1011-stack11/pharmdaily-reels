@@ -10,7 +10,8 @@ Each episode is a folder with two files:
     python -m reels build dotd gtn --voice-only
 
 Pacing defaults live in TIMING below; an episode's script.yaml can override any of them
-(see episodes/vancomycin).
+(see episodes/vancomycin). `tail:` can also be a list, one pause per scene (see episodes/metronidazole);
+the last scene always uses `end_hold:`.
 
 cfg.json layout (read by the scene as window.CFG):
     SC  [[start, end], ...]                 one entry per scene
@@ -36,7 +37,7 @@ TIMING = dict(
     FIRST_LEAD=0.14,   # silence before the first word
     LEAD=0.12,         # scene cut -> first word of that scene
     SENT_GAP=0.17,     # pause between sentences
-    TAIL=0.20,         # last word of a scene -> next scene cut
+    TAIL=0.20,         # last word of a scene -> next scene cut (or a list: one value per scene)
     END_HOLD=1.3,      # end card stays up after the last word
     CAP_HOLD=0.3,      # last caption of a sentence lingers a little
 )
@@ -45,6 +46,16 @@ TIMING = dict(
 def timing(script) -> dict:
     """Default pacing with any per-episode overrides from the script applied."""
     return {k: getattr(script, k, v) for k, v in TIMING.items()}
+
+
+def tail(p: dict, scene: int) -> float:
+    """Pause after `scene`: TAIL is one number for every scene, or a list with one per scene."""
+    t = p["TAIL"]
+    if isinstance(t, (list, tuple)):
+        if scene >= len(t):
+            raise ValueError(f"tail: has {len(t)} values but the script has more scenes; add one per scene")
+        return float(t[scene])
+    return float(t)
 
 
 def build_voice(script, folder: Path) -> dict:
@@ -65,7 +76,7 @@ def build_voice(script, folder: Path) -> dict:
                 caps.append([round(cur + edges[j], 3), round(cur + edges[j + 1] + hold, 3), display, si])
             cur += clip.duration + p["SENT_GAP"]
         cur -= p["SENT_GAP"]
-        t = cur + (p["END_HOLD"] if si == len(script.LINES) - 1 else p["TAIL"])
+        t = cur + (p["END_HOLD"] if si == len(script.LINES) - 1 else tail(p, si))
         scenes.append([round(start, 3), round(t, 3)])
 
     cfg = {"SC": scenes, "CAP": caps, "T": round(t, 3)}
