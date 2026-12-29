@@ -44,3 +44,62 @@ lines:
 
 cover:
   t: 1.0
+
+# Music and sound effects (core/mix.py), ported from the reel's own mix script.
+# CAP.n is the n-th caption of the whole reel: scene 0 is CAP.0-6, 1 is 7-8, 2 is 9-13,
+# 3 is 14-22, 4 is 23-32, 5 is 33-40.
+mix:
+  music: {bpm: 112, chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], from: SC.1.0, gain: 0.3}
+  cues:
+    # hook: a whoosh as the split screen moves to the mouth, the gut, the question
+    - {sound: whoosh, at: CAP.3.0-0.2, gain: 0.5}
+    - {sound: whoosh, at: CAP.4.0-0.2, gain: 0.5}
+    - {sound: whoosh, at: CAP.5.0-0.2, gain: 0.5}
+    # reveal: riser, boom and a rising chime chord
+    - {sound: riser, at: SC.1.0-0.9, gain: 0.3, args: {seconds: 0.9}}
+    - {sound: boom, at: SC.1.0, gain: 0.75}
+    - {sound: chime, at: SC.1.0+0.05, gain: 0.1, args: {freq: 880}}
+    - {sound: chime, at: SC.1.0+0.12, gain: 0.1, args: {freq: 1109}}
+    - {sound: chime, at: SC.1.0+0.19, gain: 0.1, args: {freq: 1319}}
+    - {sound: chime, at: SC.1.0+0.26, gain: 0.1, args: {freq: 1760}}
+    # scene cuts
+    - {sound: whoosh, at: SC.2.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.3.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.4.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    - {sound: whoosh, at: SC.5.0-0.12, gain: 0.45, args: {seconds: 0.55}}
+    # mechanism: anaerobes and microaerophiles burst, aerobes get a shield
+    - {sound: splat, at: CAP.10.0+0.21, repeat: 5, step: 0.13, gain: 0.38}
+    - {sound: splat, at: CAP.11.0+0.38, repeat: 2, step: 0.18, gain: 0.38}
+    - {sound: chime, at: CAP.12.0, gain: 0.13, args: {freq: 988}}
+    - {sound: chime, at: CAP.13.0, gain: 0.15, args: {freq: 1319}}
+    # uses: a pop as each site lights up, a splat as its microbe bursts
+    - {sound: pop, at: CAP.15.0, gain: 0.3, args: {freq: 465}}
+    - {sound: pop, at: CAP.16.0, gain: 0.3, args: {freq: 490}}
+    - {sound: pop, at: CAP.17.0, gain: 0.3, args: {freq: 515}}
+    - {sound: pop, at: CAP.19.0, gain: 0.3, args: {freq: 565}}
+    - {sound: pop, at: CAP.20.0, gain: 0.3, args: {freq: 590}}
+    - {sound: pop, at: CAP.21.0, gain: 0.3, args: {freq: 615}}
+    - {sound: pop, at: CAP.22.0, gain: 0.3, args: {freq: 640}}
+    - {sound: splat, at: CAP.15.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.16.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.17.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.19.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.20.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.21.0+0.63, gain: 0.2}
+    - {sound: splat, at: CAP.22.0+0.63, gain: 0.2}
+    # adverse effects: a low pop per tile and row
+    - {sound: pop, at: CAP.23.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.24.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.25.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.27.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.29.0, gain: 0.32, args: {freq: 330}}
+    - {sound: pop, at: CAP.31.0, gain: 0.32, args: {freq: 330}}
+    # your turn: boom, party hat, invite, the four options, closing chime chord
+    - {sound: boom, at: CAP.33.0, gain: 0.45}
+    - {sound: pop, at: CAP.34.0-0.1, gain: 0.3, args: {freq: 600}}
+    - {sound: whoosh, at: CAP.36.0-0.3, gain: 0.35, args: {seconds: 0.4}}
+    - {sound: pop, at: CAP.37.0, repeat: 4, step: 0.1, gain: 0.26, args: {freq: 570}}
+    - {sound: chime, at: CAP.40.0, gain: 0.1, args: {freq: 784}}
+    - {sound: chime, at: CAP.40.0+0.08, gain: 0.1, args: {freq: 988}}
+    - {sound: chime, at: CAP.40.0+0.16, gain: 0.1, args: {freq: 1175}}
+    - {sound: chime, at: CAP.40.0+0.24, gain: 0.1, args: {freq: 1568}}
