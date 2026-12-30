@@ -45,7 +45,7 @@ jobs:
           coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   browser:
-    # renders stills, a real mp4 and a cover through Chromium + ffmpeg
+    # renders stills, a real mp4 and a cover through Chromium + ffmpeg (and the Court scene through WebGL)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,4 +57,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install numpy soundfile pyyaml playwright pillow -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Three.js for the Court scene (WebGL test)
+        run: npm ci --no-audit --no-fund
+        working-directory: formats/court
       - run: pytest -m browser -v

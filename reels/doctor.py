@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKY = ROOT / "formats" / "blocky"
 BLOCKY_PACKAGES = ("three", "@fontsource/lilita-one")   # formats/blocky/package.json
+COURT = ROOT / "formats" / "court"
+COURT_PACKAGES = ("three", "@fontsource/lilita-one")    # formats/court/package.json
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0)"
 
 
@@ -79,18 +81,27 @@ def check_kokoro() -> Check:
     return Check("Kokoro model", True, f"{Path(MODEL).resolve()}, {Path(VOICES).resolve()}")
 
 
-def check_blocky() -> Check:
-    modules = BLOCKY / "node_modules"
-    missing = [p for p in BLOCKY_PACKAGES if not (modules / p).is_dir()]
+def check_node_modules(name: str, folder: Path, packages: Sequence[str], needed_for: str) -> Check:
+    """Are a format's npm packages installed in <folder>/node_modules?"""
+    modules = folder / "node_modules"
+    missing = [p for p in packages if not (modules / p).is_dir()]
     if not missing:
-        return Check("Blocky node_modules", True, str(modules))
-    fix = f"cd {BLOCKY} && npm install"
+        return Check(name, True, str(modules))
+    fix = f"cd {folder} && npm install"
     if not shutil.which("npm"):
         fix = "install Node.js (it includes npm), then: " + fix
-    return Check("Blocky node_modules", False, "missing " + ", ".join(missing), fix, "the blocky format")
+    return Check(name, False, "missing " + ", ".join(missing), fix, needed_for)
 
 
-CHECKS: list[Callable[[], Check]] = [check_ffmpeg, check_chromium, check_kokoro, check_blocky]
+def check_blocky() -> Check:
+    return check_node_modules("Blocky node_modules", BLOCKY, BLOCKY_PACKAGES, "the blocky format")
+
+
+def check_court() -> Check:
+    return check_node_modules("Court node_modules", COURT, COURT_PACKAGES, "the court format")
+
+
+CHECKS: list[Callable[[], Check]] = [check_ffmpeg, check_chromium, check_kokoro, check_blocky, check_court]
 
 
 def run(checks: Sequence[Callable[[], Check]] | None = None) -> list[Check]:
