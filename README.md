@@ -6,7 +6,7 @@ Code-driven pipeline that turns a short pharmacology script into a narrated, cap
 
 No video editor is involved. Each reel is a script, an animated HTML scene and a render command.
 
-> **Status:** work in progress. All seven reel formats now run on one shared core (see [Roadmap](#roadmap)).
+> **Status:** work in progress. All eight reel formats now run on one shared core (see [Roadmap](#roadmap)).
 
 <table><tr>
 <td><img src="docs/demo/dotd.gif" width="160" alt="Drug of the Day"></td>
@@ -56,6 +56,7 @@ timings; voice, captions, rendering and covers are shared.
 | Split | Side-by-side comparison | Two drugs, two patients |
 | Blocky 3D Story | Three.js blocky characters | Story-driven explainers (e.g. grapefruit + CYP3A4) |
 | Case File | Blocky 3D, MCQ scenario | Clinical case with a pause to answer |
+| Pharm Court | Three.js courtroom, exhibit papers, gavel strikes | Drug news: a drug on trial, exhibit by exhibit |
 | Guess the Drug | 3 clues + countdown | Guess the drug before the reveal |
 | Wiring | Animated SVG blueprint | Analogies (e.g. general vs local anaesthesia) |
 
@@ -69,6 +70,7 @@ python -m core.render formats/dotd/episodes/gtn/scene.html -o part.mp4 --span 3:
 python -m core.render formats/dotd/episodes/gtn/scene.html --workers 1   # one browser page instead of two
 python -m reels build gtd atropine --voice-only       # just vo.wav + cfg.json
 python -m reels build blocky grapefruit               # needs: cd formats/blocky && npm install
+python -m reels build court metformin-on-trial        # needs: cd formats/court && npm install
 python -m reels build --all --voice-only              # every episode, about 4 minutes
 python -m reels new dotd amlodipine --from atorvastatin   # start a new episode
 python -m reels cover dotd vancomycin                # -> cover.png + cover_grid.png
@@ -79,7 +81,7 @@ python -m reels check                                # validate every episode wi
 python -m reels doctor                               # is ffmpeg, Chromium, the Kokoro model, node_modules there?
 ```
 
-Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`), plus `example`,
+Formats: `dotd`, `qa`, `split`, `gtd`, `wiring`, `blocky` (Case File is `blocky case-file-01`), `court`, plus `example`,
 a minimal format that is only there to be copied (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 Each builder still runs on its own too, e.g. `python -m formats.dotd.build <episode folder>`.
 
@@ -245,6 +247,7 @@ on every push and pull request.
 - [x] Wiring: `formats/wiring` (general vs local anaesthesia as an animated blueprint)
 - [x] Blocky 3D: `formats/blocky` (grapefruit + CYP3A4 story, Three.js via `npm install`, WebGL render)
 - [x] Case File: `formats/blocky/episodes/case-file-01` (reuses the Blocky pipeline with its own pacing: silent MCQ timer, answer left for the comments)
+- [x] Pharm Court: `formats/court` (Metformin on Trial: Three.js courtroom, a gavel strike before each exhibit and the verdict, the gavel sound as `mix:` cues)
 - [x] Scripts as YAML instead of Python lists (`core/script.py`)
 - [x] Single CLI: `python -m reels build dotd amlodipine` (`reels/cli.py`)
 - [x] Shared cover generator (`core/cover.py`, `python -m reels cover`)
