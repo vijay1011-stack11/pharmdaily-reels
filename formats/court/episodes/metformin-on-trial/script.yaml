@@ -1,0 +1,37 @@
+about: |
+  Pharm Court, Ep 1: Metformin on Trial (posted Dec 2026).
+
+  Medical news as a courtroom: four exhibits (ADA 2027 guideline, NICE update, a mouse
+  study, an Indian RCT), then the verdict. Each exhibit and the verdict open with a
+  gavel strike. The exhibit papers, sources and on-screen text live in scene.html.
+
+voice: "am_fenrir"
+speed: 1.0
+slam_scenes: [1, 2, 3, 4, 5]
+
+lines:   # [scene, "sentence"]; [spoken|shown] for custom captions
+  # 0 hook
+  - [0, "Metformin ruled diabetes for sixty years."]
+  - [0, "Today, it's on trial."]
+  # 1 exhibit one: ADA 2027
+  - [1, "Exhibit one."]
+  - [1, "New American guidelines put [S G L T two|SGLT2] and [G L P one|GLP-1] drugs first."]
+  - [1, "Metformin drops to third line."]
+  # 2 exhibit two: NICE
+  - [2, "Exhibit two."]
+  - [2, "The UK now starts metformin [plus an|+] [S G L T two|SGLT2] inhibitor, from day one."]
+  # 3 exhibit three: mouse study
+  - [3, "Exhibit three."]
+  - [3, "In mice, metformin switches off [Rap one|Rap1] in the brain to lower sugar."]
+  # 4 exhibit four: Indian RCT
+  - [4, "Exhibit four."]
+  - [4, "An Indian trial: telomeres grew [twenty nine point six percent|29.6%] in [twenty four|24] weeks."]
+  # 5 verdict
+  - [5, "The verdict?"]
+  - [5, "Not guilty."]
+  - [5, "Just not first anymore."]
+  # 6 call to action
+  - [6, "What's your verdict? Comment below, and follow PharmDaily."]
+
+cover:
+  call: coverRender()   # the scene draws its own cover: wide courtroom, shocked defendant, title chips

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Pharm Court: Metformin on Trial. Three.js courtroom; served from formats/court/ so ../../node_modules
+     resolves (core/render.py root). Timing: window.CFG = {CAP, CUTS, SLAMS, T} from formats/court/build.py. -->
+<style>
+@font-face{font-family:Lil;src:url(../../node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2)}
+html,body{margin:0;background:#000;overflow:hidden}
+#wrap{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Lil}
+canvas{display:block}
+.ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 100%)}
+#cap span{display:inline-block}
+#cap{position:absolute;left:0;width:100%;top:1330px;text-align:center;font-size:112px;color:#F8F33A;
+ -webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 8px 0 #000,0 10px 18px rgba(0,0,0,.6)}
+#title{position:absolute;left:0;width:100%;top:230px;text-align:center;display:none}
+#title .b{display:inline-block;font-size:46px;color:#F8F33A;background:#111;border:6px solid #F8F33A;border-radius:14px;padding:6px 24px;letter-spacing:5px}
+#title .a{font-size:170px;line-height:.95;color:#fff;-webkit-text-stroke:18px #000;paint-order:stroke fill;text-shadow:0 12px 0 #000;margin-top:24px}
+#title .a span{color:#ff5a4e}
+/* header during exhibits */
+#hud{position:absolute;left:0;width:100%;top:70px;display:none;text-align:center}
+#hud .pill{display:inline-block;font-size:44px;color:#fff;background:#8f1414;border:7px solid #000;border-radius:40px;padding:6px 30px;letter-spacing:4px;box-shadow:0 8px 0 #000}
+#hud .dots{margin-top:18px}
+#hud .dots i{display:inline-block;width:62px;height:16px;border-radius:9px;border:5px solid #000;background:#3a2a1c;margin:0 6px}
+#hud .dots i.on{background:#F8F33A}
+/* exhibit paper */
+.paper{position:absolute;left:90px;right:90px;top:230px;display:none;background:#f2ead6;border:10px solid #000;border-radius:26px;box-shadow:0 18px 0 #000,0 30px 60px rgba(0,0,0,.6);padding:34px 40px 40px;transform-origin:50% 30%}
+.paper:before{content:'';position:absolute;left:50%;top:-34px;width:150px;height:46px;margin-left:-75px;background:rgba(255,236,150,.85);border:4px solid rgba(0,0,0,.25);transform:rotate(-3deg)}
+.paper .tag{font-size:44px;color:#d61f1f;letter-spacing:3px}
+.paper .rule{height:7px;background:#d61f1f;margin:14px 0 22px;border-radius:4px}
+.paper .h{font-size:112px;line-height:.98;color:#1a1a1a}
+.paper .h em{font-style:normal;color:#d61f1f}
+.paper .row{display:flex;align-items:center;gap:20px;margin-top:22px;font-size:54px;color:#2a2a2a;line-height:1.05}
+.paper .row b{flex:none;font-weight:400;min-width:84px;text-align:center;font-size:40px;color:#fff;background:#1d6b45;border:5px solid #000;border-radius:16px;padding:4px 10px}
+.paper .row b.r{background:#d61f1f}
+.paper .row b.g{background:#7a7a7a}
+.paper .warn{display:inline-block;margin-top:26px;font-size:42px;color:#1a1300;background:#F8F33A;border:5px solid #000;border-radius:14px;padding:4px 18px}
+.paper .src{margin-top:24px;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:28px;color:#7a6f5a}
+/* verdict */
+#ver{position:absolute;left:0;width:100%;top:250px;display:none;text-align:center}
+#ver .s1{display:inline-block;font-size:190px;line-height:.95;color:#fff;background:#1d6b45;border:14px solid #000;border-radius:34px;padding:20px 50px 26px;box-shadow:0 18px 0 #000;-webkit-text-stroke:12px #000;paint-order:stroke fill;transform:rotate(-6deg)}
+#ver .s2{display:inline-block;margin-top:70px;font-size:96px;color:#1a1a1a;background:#F8F33A;border:12px solid #000;border-radius:26px;padding:10px 40px;box-shadow:0 14px 0 #000}
+/* CTA */
+#cta{position:absolute;left:0;width:100%;top:200px;display:none;text-align:center}
+#cta .s{font-size:130px;line-height:1.02;color:#fff;-webkit-text-stroke:16px #000;paint-order:stroke fill;text-shadow:0 10px 0 #000}
+#cta .s span{color:#F8F33A}
+#cta .arrow{font-size:130px;margin-top:-6px}
+#cta .card{margin:30px 90px 0;background:#fff;border:11px solid #000;border-radius:44px;box-shadow:0 16px 0 #000;padding:30px 30px 36px}
+#cta .card .l1{font-size:58px;color:#111}
+#cta .card .url{display:inline-block;margin-top:18px;font-size:66px;color:#fff;background:#d61f1f;border:8px solid #000;border-radius:24px;padding:6px 30px;-webkit-text-stroke:7px #000;paint-order:stroke fill}
+#cta .fol{margin-top:44px}
+#cta .fol span{display:inline-block;font-size:70px;padding:10px 38px;border:10px solid #000;border-radius:60px;box-shadow:0 12px 0 #000;background:#fff;color:#111}
+#cta .fol .fb{background:#F8F33A;margin-left:14px}
+#cover{position:absolute;left:0;width:100%;top:0;height:100%;display:none}
+#cover .top{position:absolute;left:0;width:100%;top:300px;text-align:center}
+#cover .b{display:inline-block;font-size:48px;color:#F8F33A;background:#111;border:7px solid #F8F33A;border-radius:16px;padding:8px 26px;letter-spacing:5px}
+#cover .a{font-size:165px;line-height:.9;color:#fff;-webkit-text-stroke:20px #000;paint-order:stroke fill;text-shadow:0 14px 0 #000;margin-top:26px}
+#cover .a span{color:#ff5a4e}
+#cover .chips{position:absolute;left:0;width:100%;top:1330px;text-align:center}
+#cover .chips span{display:inline-block;margin:0 8px;font-size:54px;color:#111;background:#fff;border:8px solid #000;border-radius:40px;padding:6px 28px;box-shadow:0 10px 0 #000}
+#cover .chips span.r{background:#F8F33A}
+#cover .h{position:absolute;left:0;width:100%;top:1500px;text-align:center;font-size:56px;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill}
+</style></head><body>
+<div id="wrap">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="ov" id="vig"></div>
+<div id="title"><div class="b">⚖ PHARM COURT · DEC 2026</div><div class="a">METFORMIN<br><span>ON TRIAL</span></div></div>
+<div id="hud"><div class="pill">⚖ PHARM COURT</div><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+
+<div class="paper" id="p1"><div class="tag">EXHIBIT 1 · ADA 2027 · USA</div><div class="rule"></div>
+<div class="h">Metformin →<br><em>3rd line</em></div>
+<div class="row"><b>1st</b>SGLT2 inhibitors</div>
+<div class="row"><b>1st</b>GLP-1 RA therapies</div>
+<div class="row"><b class="r">3rd</b>Metformin (earlier if those don't suit)</div>
+<div class="src">ADA Standards of Care in Diabetes 2027 · 14 Dec 2026</div></div>
+
+<div class="paper" id="p2"><div class="tag">EXHIBIT 2 · NICE · UK</div><div class="rule"></div>
+<div class="h">Day-one<br><em>combo</em></div>
+<div class="row"><b>+</b>Modified-release metformin</div>
+<div class="row"><b>+</b>SGLT2 inhibitor</div>
+<div class="row"><b class="g">who</b>Adults with T2DM, no major comorbidity</div>
+<div class="src">NICE NG28 update · 2026</div></div>
+
+<div class="paper" id="p3"><div class="tag">EXHIBIT 3 · LAB STUDY</div><div class="rule"></div>
+<div class="h">It works in<br>the <em>brain</em></div>
+<div class="row"><b>off</b>Switches off Rap1 in the hypothalamus (VMH)</div>
+<div class="row"><b>↓</b>Blood glucose falls at low doses</div>
+<div class="warn">⚠ MOUSE STUDY</div>
+<div class="src">Science Advances · July 2025 · Baylor College of Medicine</div></div>
+
+<div class="paper" id="p4"><div class="tag">EXHIBIT 4 · INDIAN RCT</div><div class="rule"></div>
+<div class="h"><em>+29.6%</em><br>telomere length</div>
+<div class="row"><b>127</b>adults with prediabetes</div>
+<div class="row"><b>24w</b>500 mg twice daily vs placebo (+4.4%)</div>
+<div class="warn">⚠ SURROGATE MARKER, NOT LIFESPAN</div>
+<div class="src">Double-blind RCT · reported Oct 2026</div></div>
+
+<div id="ver"><div class="s1">NOT<br>GUILTY</div><br><div class="s2">just not first anymore</div></div>
+
+<div id="cta"><div class="s">What's <span>your</span><br>verdict?</div><div class="arrow">👇</div>
+<div class="card"><div class="l1">Pharmacology notes for BDS</div><div class="url">pharmdaily.vercel.app</div></div>
+<div class="fol"><span>@pharm._daily</span><span class="fb">FOLLOW</span></div></div>
+<div id="cover"><div class="top"><div class="b">⚖ PHARM COURT · MEDICAL NEWS</div><div class="a">METFORMIN<br><span>ON TRIAL</span></div></div><div class="chips"><span>ADA 2027</span><span>NICE</span><span class="r">4 EXHIBITS</span></div><div class="h">@pharm._daily</div></div>
+<div id="cap"><span></span></div>
+<div class="ov" id="flash" style="background:#fff;opacity:0"></div>
+</div>
+<script>window.READY=false;</script>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+const CFG=window.CFG||await (await fetch('cfg.json')).json();const CAP=CFG.CAP,CUTS=CFG.CUTS,SLAMS=CFG.SLAMS;
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1080,H=1920;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.setSize(W,H,false);R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:o.r??0.45,metalness:o.m??0,emissive:o.e??0,emissiveIntensity:o.ei??1});
+function box(w,h,d,mat,rad=0.04){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,rad),mat);m.castShadow=m.receiveShadow=true;return m}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+await document.fonts.load('100px Lil');
+
+function faceTex(e){return canvasTex(256,256,(g)=>{g.lineCap='round';g.strokeStyle='#111';g.fillStyle='#111';g.lineWidth=10;
+ if(e==='serious'){g.fillRect(70,100,40,14);g.fillRect(146,100,40,14);g.lineWidth=12;g.beginPath();g.moveTo(62,78);g.lineTo(116,90);g.moveTo(194,78);g.lineTo(140,90);g.stroke();g.beginPath();g.moveTo(100,172);g.lineTo(156,168);g.stroke();}
+ if(e==='worried'){for(const x of [92,164]){g.beginPath();g.arc(x,112,13,0,7);g.fill()}g.lineWidth=10;g.beginPath();g.moveTo(64,86);g.lineTo(112,74);g.moveTo(192,86);g.lineTo(144,74);g.stroke();
+   g.beginPath();g.moveTo(96,182);g.quadraticCurveTo(112,166,128,182);g.quadraticCurveTo(144,198,160,182);g.stroke();
+   g.fillStyle='#7fd0ff';g.lineWidth=5;g.beginPath();g.moveTo(208,60);g.quadraticCurveTo(228,100,208,108);g.quadraticCurveTo(188,100,208,60);g.fill();g.stroke();}
+ if(e==='happy'){g.lineWidth=12;g.beginPath();g.arc(92,116,18,Math.PI*1.1,Math.PI*1.9);g.stroke();g.beginPath();g.arc(164,116,18,Math.PI*1.1,Math.PI*1.9);g.stroke();
+   g.fillStyle='#5a1414';g.beginPath();g.moveTo(84,156);g.quadraticCurveTo(128,156,172,156);g.quadraticCurveTo(168,212,128,212);g.quadraticCurveTo(88,212,84,156);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(96,158,64,14);}
+ if(e==='smug'){g.lineWidth=12;g.beginPath();g.moveTo(70,110);g.lineTo(112,110);g.moveTo(144,110);g.lineTo(186,110);g.stroke();g.fillRect(84,110,22,14);g.fillRect(158,110,22,14);
+   g.beginPath();g.moveTo(92,170);g.quadraticCurveTo(140,196,170,158);g.stroke();}
+ if(e==='shock'){for(const x of [92,164]){g.fillStyle='#fff';g.beginPath();g.ellipse(x,108,26,32,0,0,7);g.fill();g.stroke();g.fillStyle='#111';g.beginPath();g.arc(x,112,10,0,7);g.fill()}
+   g.beginPath();g.ellipse(128,180,18,24,0,0,7);g.fill();}
+})}
+const FACE={};['serious','worried','happy','smug','shock'].forEach(k=>FACE[k]=faceTex(k));
+
+function avatar(o){
+ const G=new THREE.Group();const skin=std(o.skin??0xE9B98E,{r:.4});const shirt=std(o.shirt,{r:.5});const pants=std(o.pants,{r:.5});
+ const torso=box(2,2,1,shirt);torso.position.y=3;
+ const legL=box(.98,2,1,pants);legL.position.set(-.51,1,0);const legR=legL.clone();legR.position.x=.51;
+ const arm=(s)=>{const p=new THREE.Group();p.position.set(s*1.5,3.9,0);const a=box(1,2,1,o.sleeve?std(o.sleeve,{r:.5}):skin);a.position.y=-.9;p.add(a);return p};
+ const armL=arm(-1),armR=arm(1);
+ const head=new THREE.Group();head.position.y=4;
+ const hd=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.2,32),skin);hd.position.y=.62;hd.castShadow=true;head.add(hd);
+ const fp=new THREE.Mesh(new THREE.CylinderGeometry(.625,.625,1.0,32,1,true,-0.75,1.5),new THREE.MeshBasicMaterial({map:FACE[o.face],transparent:true}));fp.position.y=.62;head.add(fp);
+ G.add(torso,legL,legR,armL,armR,head);G.userData={armL,armR,head,legL,legR,torso,face:fp};
+ return G;
+}
+// pill character: upright capsule, face decal, stubby blocky arms
+function pill(col,col2,face,label){
+ const G=new THREE.Group();
+ const body=new THREE.Group();G.add(body);
+ const top=new THREE.Mesh(new THREE.CapsuleGeometry(.8,1.0,8,24),std(col,{r:.25}));top.castShadow=true;body.add(top);
+ if(col2!==undefined){const half=new THREE.Mesh(new THREE.CylinderGeometry(.805,.805,.9,24),std(col2,{r:.25}));half.position.y=-.45;body.add(half);
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(.805,24,12,0,Math.PI*2,Math.PI/2,Math.PI/2),std(col2,{r:.25}));cap.position.y=-.9;body.add(cap)}
+ body.position.y=1.75;
+ const fp=new THREE.Mesh(new THREE.CylinderGeometry(.815,.815,1.1,32,1,true,-0.8,1.6),new THREE.MeshBasicMaterial({map:FACE[face],transparent:true}));fp.position.y=.35;body.add(fp);
+ const arms=[];for(const s of [-1,1]){const p=new THREE.Group();p.position.set(s*.85,.1,0);const a=box(.36,1.0,.36,std(col2??col,{r:.4}),.08);a.position.y=-.45;p.add(a);p.rotation.z=s*.35;body.add(p);arms.push(p)}
+ for(const s of [-1,1]){const l=box(.42,.9,.42,std(0x2a2a2a,{r:.5}),.08);l.position.set(s*.32,.45,0);G.add(l)}
+ if(label){const lt=canvasTex(512,160,(g,w,h)=>{g.font='110px Lil';g.textAlign='center';g.lineWidth=18;g.strokeStyle='#000';g.strokeText(label,w/2,120);g.fillStyle='#fff';g.fillText(label,w/2,120)});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lt,transparent:true,depthTest:false}));sp.scale.set(2.6,.81,1);sp.position.y=4.1;sp.renderOrder=5;G.add(sp);G.userData.label=sp}
+ G.userData.body=body;G.userData.face=fp;G.userData.arms=arms;return G;
+}
+
+// ================= COURTROOM =================
+const S=new THREE.Scene();S.background=new THREE.Color(0x120c08);S.fog=new THREE.Fog(0x120c08,26,60);
+const cam=new THREE.PerspectiveCamera(42,W/H,.1,200);
+S.add(new THREE.HemisphereLight(0xffe0c0,0x2a1a10,.85));
+const key=new THREE.DirectionalLight(0xffd9a8,2.2);key.position.set(6,16,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-14,right:14,top:16,bottom:-6});S.add(key);
+const rim=new THREE.DirectionalLight(0x8fb0ff,.8);rim.position.set(-8,10,-6);S.add(rim);
+// floor: checker wood tiles
+const floorTex=canvasTex(512,512,(g,w,h)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#6b4426':'#7d5230';g.fillRect(x*64,y*64,64,64);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x*64,y*64+60,64,4)}});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(5,5);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({map:floorTex,roughness:.7}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+// back wall panels
+const wallTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#3b2416';g.fillRect(0,0,w,h);for(let x=0;x<4;x++){g.fillStyle='#4a2e1c';g.fillRect(x*128+12,40,104,300);g.strokeStyle='#2a180e';g.lineWidth=6;g.strokeRect(x*128+12,40,104,300);
+  g.fillStyle='#4a2e1c';g.fillRect(x*128+12,370,104,120);g.strokeRect(x*128+12,370,104,120)}});
+wallTex.wrapS=THREE.RepeatWrapping;wallTex.repeat.set(3,1);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshStandardMaterial({map:wallTex,roughness:.85}));wall.position.set(0,10,-7);wall.receiveShadow=true;S.add(wall);
+// seal on wall
+const sealTex=canvasTex(512,512,(g,w,h)=>{g.translate(256,256);g.fillStyle='#c9a24a';g.beginPath();g.arc(0,0,240,0,7);g.fill();g.fillStyle='#8a6a22';g.beginPath();g.arc(0,0,200,0,7);g.fill();
+ g.fillStyle='#e8c766';g.beginPath();g.arc(0,0,184,0,7);g.fill();g.fillStyle='#5b3d10';g.font='200px Lil';g.textAlign='center';g.textBaseline='middle';g.fillText('℞',0,-10);
+ g.font='44px Lil';g.fillText('PHARM COURT',0,130)});
+const seal=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshStandardMaterial({map:sealTex,roughness:.4,metalness:.3}));seal.position.set(0,12.3,-6.9);S.add(seal);
+// flags
+for(const s of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,9,10),std(0xc9a24a,{m:.6,r:.3}));pole.position.set(s*6.2,4.5,-6);S.add(pole);
+ const fl=box(1.6,2.6,.08,std(s<0?0x1d4f8a:0x8f1414,{r:.7}),.02);fl.position.set(s*6.2+s*.85,7.6,-6);S.add(fl)}
+// judge platform + bench
+const wood=std(0x5a3520,{r:.55}),woodD=std(0x3e2414,{r:.6});
+const plat=box(9,2,4,woodD);plat.position.set(0,1,-4.8);S.add(plat);
+const bench=box(8,5.2,1.6,wood,.08);bench.position.set(0,2.6,-2.4);S.add(bench);
+const benchTop=box(8.6,.3,2.4,woodD,.06);benchTop.position.set(0,5.3,-2.6);S.add(benchTop);
+for(const x of [-2.6,0,2.6]){const pn=box(2.2,3.6,.1,woodD,.03);pn.position.set(x,2.6,-1.58);S.add(pn)}
+// nameplate
+const npTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#c9a24a';g.fillRect(0,0,w,h);g.fillStyle='#2a180e';g.font='70px Lil';g.textAlign='center';g.fillText('JUDGE',w/2,92)});
+const np=new THREE.Mesh(new THREE.BoxGeometry(2.4,.6,.2),[0,0,0,0,new THREE.MeshStandardMaterial({map:npTex,metalness:.5,roughness:.3}),0].map(m=>m||std(0xc9a24a,{m:.5,r:.3})));np.position.set(-2,5.75,-1.75);S.add(np);
+// sound block
+const block=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.25,24),woodD);block.position.set(1.9,5.58,-2.0);block.castShadow=true;S.add(block);
+// judge
+const judge=avatar({shirt:0x141414,sleeve:0x141414,pants:0x141414,face:'serious',skin:0xD9A77C});judge.position.set(0,2,-4.4);S.add(judge);
+const J=judge.userData;
+const collar=box(.9,.7,.08,std(0xffffff),.03);collar.position.set(0,3.75,.52);judge.add(collar);
+// wig: rows of curls
+const wigM=std(0xf1ece2,{r:.9});
+const wigTop=new THREE.Mesh(new THREE.SphereGeometry(.72,24,12,0,Math.PI*2,0,Math.PI/2),wigM);wigTop.position.y=1.18;wigTop.scale.y=.7;J.head.add(wigTop);
+for(let r=0;r<3;r++)for(const s of [-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.3,14),wigM);c.rotation.z=Math.PI/2;c.position.set(s*.74,1.0-r*.32,-.1);J.head.add(c)}
+for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.3,14),wigM);c.rotation.x=Math.PI/2;c.position.set(-.5+i*.25,.62,-.66);J.head.add(c)}
+// gavel in right hand
+const gavel=new THREE.Group();
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.5,12),std(0x6b3d1f,{r:.4}));handle.rotation.x=Math.PI/2;handle.position.z=.75;gavel.add(handle);
+const ghead=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.0,20),std(0x4a2814,{r:.35}));ghead.position.z=1.5;ghead.rotation.z=Math.PI/2;gavel.add(ghead);
+for(const y of [-.42,.42]){const band=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.08,20),std(0xc9a24a,{m:.7,r:.3}));band.rotation.z=Math.PI/2;band.position.set(y,0,1.5);gavel.add(band)}
+gavel.position.set(0,-1.75,0);gavel.traverse(m=>{if(m.isMesh)m.castShadow=true});J.armR.add(gavel);
+// defendant dock (right) with metformin pill
+const dock=box(3.6,2.4,3,wood,.06);dock.position.set(5.6,1.2,1.2);S.add(dock);
+const dockRail=box(3.8,.25,3.2,woodD,.05);dockRail.position.set(5.6,2.5,1.2);S.add(dockRail);
+const met=pill(0xf6f4ee,undefined,'worried','METFORMIN');met.position.set(5.6,2.5,1.0);met.rotation.y=-.45;S.add(met);
+// prosecution table (left) with SGLT2 + GLP-1 pills
+const tbl=box(5,.3,2.4,wood,.05);tbl.position.set(-5.4,2.4,1.6);S.add(tbl);
+for(const x of [-7.4,-3.4])for(const z of [.7,2.5]){const l=box(.3,2.3,.3,woodD);l.position.set(x,1.15,z);S.add(l)}
+const sg=pill(0x3d8bff,0xffffff,'smug','SGLT2');sg.position.set(-6.6,0,-.1);sg.rotation.y=.35;sg.scale.setScalar(1.05);S.add(sg);
+const gl=pill(0xb05cff,0xffffff,'smug','GLP-1');gl.position.set(-4.2,0,-.1);gl.rotation.y=.25;gl.scale.setScalar(1.05);S.add(gl);
+// papers on table
+for(let i=0;i<3;i++){const pp=new THREE.Mesh(new THREE.BoxGeometry(.9,.02,1.2),std(0xf2ead6,{r:.9}));pp.position.set(-6+i*.6,2.57+i*.02,2+i*.1);pp.rotation.y=i*.3;S.add(pp)}
+// spotlight on defendant
+const spot=new THREE.SpotLight(0xfff0d0,0,26,.32,.5,1.2);spot.position.set(5,14,8);spot.target=met;S.add(spot);
+// dust motes
+const dust=[];for(let i=0;i<70;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),new THREE.MeshBasicMaterial({color:0xffe6a8,transparent:true,opacity:.35+rnd()*.4}));d.position.set(-8+rnd()*16,1+rnd()*10,-4+rnd()*8);d.userData.b=d.position.clone();S.add(d);dust.push(d)}
+
+// ---------- timeline helpers ----------
+const $=id=>document.getElementById(id);
+const capEl=$('cap').firstElementChild;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x;
+const eb=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lp=(a,b,k)=>a+(b-a)*k;
+const word=(w,sc)=>{const c=CAP.find(c=>c[2].toLowerCase()===w&&(sc===undefined||c[3]===sc));return c?c[0]:0};
+const pop=(el,k,disp='block',rot=0)=>{if(k<=0){el.style.opacity=0;return}el.style.display=disp;el.style.opacity=1;el.style.transform=`scale(${.5+.5*eb(k)}) rotate(${(1-k)*rot}deg)`};
+const v3=(x,y,z)=>new THREE.Vector3(x,y,z);
+// gavel arm angle: rest -> raise -> slam
+function gavelAngle(t){
+ let a=-.9; // resting forward on bench
+ for(const s of SLAMS){
+  const dbl=s===SLAMS[SLAMS.length-1];
+  const hits=dbl?[s,s+.3]:[s];
+  for(const h of hits){
+   if(t>=h-.4&&t<h){const k=seg(t,h-.4,h);a=k<.6?lp(-.9,-2.7,eo(k/.6)):lp(-2.7,-1.25,ei((k-.6)/.4))}
+   else if(t>=h&&t<h+.35){const k=seg(t,h,h+.35);a=lp(-1.25,-.9,eo(k))+Math.sin(k*20)*.06*(1-k)}
+  }
+ }
+ return a;
+}
+function lastSlam(t){let r=-9;for(const s of SLAMS){if(t>=s)r=s;if(s===SLAMS[SLAMS.length-1]&&t>=s+.3)r=s+.3}return r}
+function shakeAt(t){const s=lastSlam(t);const k=seg(t,s,s+.4);if(s<0||k>=1)return[0,0];const a=.28*(1-k);return[Math.sin(t*90)*a,Math.cos(t*77)*a]}
+const [c0,c1,c2,c3,c4,c5,c6,cEnd]=CUTS;
+const papers=[null,$('p1'),$('p2'),$('p3'),$('p4')];
+const dots=[...document.querySelectorAll('#hud .dots i')];
+// camera shots
+const SHOT={
+ wideHi:[v3(0,13,34),v3(0,5.5,-2)], wide:[v3(0,8.2,23),v3(0,5,-1.5)],
+ judge:[v3(3.6,7.8,10.5),v3(.6,6.4,-3.2)], judge2:[v3(2.6,7.6,13),v3(.4,6,-3)],
+ met:[v3(2.6,5.2,9.5),v3(5.6,3.8,1)], pros:[v3(-2.6,5.2,10),v3(-5.4,3.6,0)],
+};
+function shot(a,b,k){const A=SHOT[a],B=SHOT[b];return[A[0].clone().lerp(B[0],k),A[1].clone().lerp(B[1],k)]}
+
+window.renderAt=function(t){
+ // captions
+ const cur=CAP.find((c,i)=>{const nx=CAP[i+1];const hold=nx&&nx[0]-c[1]<0.5?nx[0]-c[1]:0.15;return t>=c[0]&&t<c[1]+hold});
+ if(cur){capEl.textContent=cur[2];const k=seg(t,cur[0],cur[0]+.1);capEl.style.transform=`scale(${.7+.3*eb(k)}) rotate(${(1-k)*-4}deg)`;capEl.style.opacity=1}else capEl.style.opacity=0;
+ // flash on gavel hits
+ let fl=0;const ls=lastSlam(t);if(ls>0){const d=t-ls;if(d>=0&&d<.16)fl=.7*(1-d/.16)}$('flash').style.opacity=fl;
+ ['title','hud','ver','cta'].forEach(i=>$(i).style.display='none');papers.forEach(p=>p&&(p.style.display='none'));
+ $('c').style.filter='';
+ // ambient
+ dust.forEach((d,i)=>{d.position.set(d.userData.b.x+Math.sin(t*.4+i)*.15,d.userData.b.y+Math.sin(t*.6+i*1.7)*.2,d.userData.b.z)});
+ J.armR.rotation.set(gavelAngle(t),0,-.12);J.armL.rotation.set(-.6,0,.2);
+ J.head.rotation.y=Math.sin(t*.9)*.08;J.head.rotation.x=.08;
+ const M=met.userData,SG=sg.userData,GL=gl.userData;
+ M.body.position.y=1.75+Math.sin(t*2.2)*.04;M.body.rotation.z=Math.sin(t*1.4)*.03;
+ SG.body.position.y=1.75;GL.body.position.y=1.75;
+ let faceM='worried',faceP='smug';
+ // block jolt
+ const bk=seg(t,ls,ls+.25);block.position.y=5.58-(bk>0&&bk<1?Math.sin(bk*Math.PI)*.06:0);
+ let camP,camL,dim=0;
+
+ if(t<c1){ // HOOK
+  const k=eo(seg(t,0,c1));[camP,camL]=shot('wideHi','wide',k);
+  $('title').style.display='block';const ta=$('title').children;
+  pop(ta[0],seg(t,.1,.4),'inline-block',-4);pop(ta[1],seg(t,word('trial')-.15,word('trial')+.2),'block',5);
+  if(t<word('trial')-.15){ta[1].style.display='block';ta[1].style.opacity=seg(t,word('metformin'),word('metformin')+.3);ta[1].style.transform=`scale(${.8+.2*eo(seg(t,word('metformin'),word('metformin')+.3))})`}
+  $('title').style.opacity=1-seg(t,c1-.3,c1);
+  spot.intensity=lp(0,500,seg(t,word('trial'),word('trial')+.3));
+ }else if(t<c5){ // EXHIBITS 1-4
+  const n=t<c2?1:t<c3?2:t<c4?3:4;const cs=CUTS[n],ce=CUTS[n+1],sl=SLAMS[n-1];
+  const pOn=word('exhibit',n)+.35; // paper arrives after "exhibit"
+  if(t<pOn){const k=eo(seg(t,cs,sl+.1));[camP,camL]=shot('judge2','judge',k)}
+  else{
+   const sub=n===1?['pros','wide']:n===4?['met','wide']:['wide','judge2'];
+   const k=eo(seg(t,pOn,ce));[camP,camL]=shot(sub[0],sub[1],k*.4);
+   dim=seg(t,pOn,pOn+.3);
+   const p=papers[n];const kin=seg(t,pOn,pOn+.35),kout=seg(t,ce-.25,ce);
+   p.style.display='block';p.style.opacity=1;
+   p.style.transform=`translateY(${(1-eo(kin))*1400-ei(kout)*1500}px) rotate(${(1-kin)*-9+Math.sin(t*1.5)*.6}deg) scale(${.9+.1*eb(kin)})`;
+   // row-by-row reveal
+   const rows=[...p.querySelectorAll('.row,.warn')];const rs=pOn+.45,re=Math.max(rs+.6,ce-1.6);
+   rows.forEach((r,i)=>{const kr=seg(t,rs+i*(re-rs)/rows.length,rs+i*(re-rs)/rows.length+.25);r.style.opacity=kr;r.style.transform=`translateX(${(1-eo(kr))*-60}px)`});
+   const h=p.querySelector('.h em');if(h){const kh=seg(t,pOn+.3,pOn+.7);h.style.display='inline-block';h.style.transform=`scale(${1+.18*Math.sin(kh*Math.PI)})`}
+  }
+  $('hud').style.display='block';$('hud').style.opacity=1;dots.forEach((d,i)=>d.className=i<n?'on':'');
+  if(n===1){const kj=seg(t,word('first',1),word('first',1)+.35);[SG,GL].forEach((P,i)=>{P.body.position.y=1.75+Math.abs(Math.sin(Math.max(0,t-word('first',1))*9+i))*.5*(kj>0&&t<word('first',1)+1.4?1:0);P.arms.forEach((a,j)=>a.rotation.z=(j?1:-1)*lp(.35,2.6,kj))})}
+  if(n===1&&t>word('drops')) faceM='shock';
+  if(n===3) faceM='serious';
+  if(n===4) faceM='happy';
+  spot.intensity=500;
+ }else if(t<c6){ // VERDICT
+  const kv=eo(seg(t,c5,SLAMS[4]+.1));
+  if(t<SLAMS[4]+.6)[camP,camL]=shot('judge2','judge',kv);
+  else{const k=eo(seg(t,SLAMS[4]+.6,c6));[camP,camL]=shot('met','met',0);camP.z-=k*1.6;camP.x+=k*.4}
+  faceM=t>word('guilty')?'happy':'worried';faceP=t>word('guilty')?'shock':'smug';
+  if(t>word('guilty')){M.body.position.y=1.75+Math.abs(Math.sin((t-word('guilty'))*8))*.45;M.arms.forEach((a,j)=>a.rotation.z=(j?1:-1)*2.7)}
+  spot.intensity=700;
+  dim=seg(t,word('not',5),word('not',5)+.25)*.6;
+  $('ver').style.display='block';const vs=$('ver').children;
+  pop(vs[0],seg(t,word('not',5),word('not',5)+.3),'inline-block',-25);
+  pop(vs[2],seg(t,word('just'),word('just')+.3),'inline-block',6);
+ }else{ // CTA
+  const k=eo(seg(t,c6,cEnd));[camP,camL]=shot('wide','wideHi',k*.25);
+  faceM='happy';spot.intensity=500;
+  dim=.55*seg(t,c6,c6+.3);
+  $('cta').style.display='block';
+  pop(document.querySelector('#cta .s'),seg(t,c6+.05,c6+.35),'block',-5);
+  const ar=document.querySelector('#cta .arrow');const ka=seg(t,word('comment'),word('comment')+.25);if(ka>0){ar.style.opacity=1;ar.style.transform=`translateY(${Math.abs(Math.sin(t*7))*26}px) scale(${.5+.5*eb(ka)})`}
+  pop(document.querySelector('#cta .card'),seg(t,word('comment')+.4,word('comment')+.7),'block',4);
+  const kf=seg(t,word('follow'),word('follow')+.3);const fo=document.querySelector('#cta .fol');if(kf>0){fo.style.opacity=1;fo.style.transform=`translateY(${(1-eb(kf))*80}px) scale(${1+.05*Math.sin(Math.max(0,t-word('follow')-.3)*8)})`}
+ }
+ met.userData.label.visible=!(t>=c5&&t<c6);M.face.material.map=FACE[faceM];SG.face.material.map=FACE[faceP];GL.face.material.map=FACE[faceP];
+ if(dim>0)$('c').style.filter=`brightness(${1-.5*dim}) blur(${3*dim}px)`;
+ const [sx,sy]=shakeAt(t);cam.position.copy(camP);cam.position.x+=sx;cam.position.y+=sy;cam.lookAt(camL);
+ R.render(S,cam);return true;};
+window.coverRender=function(){renderAt(0.2);['title','hud'].forEach(i=>$(i).style.display='none');capEl.style.opacity=0;$('flash').style.opacity=0;$('c').style.filter='brightness(.8)';
+ met.userData.face.material.map=FACE.shock;met.userData.label.visible=false;sg.userData.face.material.map=FACE.smug;gl.userData.face.material.map=FACE.smug;spot.intensity=700;
+ J.armR.rotation.set(-2.5,0,-.12);
+ cam.position.set(2.4,7.2,25);cam.lookAt(2.0,6.6,-1);R.render(S,cam);$('cover').style.display='block';return true};
+window.READY=true;renderAt(0);
+</script></body></html>
