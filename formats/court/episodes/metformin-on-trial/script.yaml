@@ -3,7 +3,8 @@ about: |
 
   Medical news as a courtroom: four exhibits (ADA 2027 guideline, NICE update, a mouse
   study, an Indian RCT), then the verdict. Each exhibit and the verdict open with a
-  gavel strike. The exhibit papers, sources and on-screen text live in scene.html.
+  gavel strike (the sound is the mix: block at the end). The exhibit papers, sources and
+  on-screen text live in scene.html.
 
 voice: "am_fenrir"
 speed: 1.0
@@ -35,3 +36,16 @@ lines:   # [scene, "sentence"]; [spoken|shown] for custom captions
 
 cover:
   call: coverRender()   # the scene draws its own cover: wide courtroom, shocked defendant, title chips
+
+# The gavel (core/mix.py), on the times the builder saves as SLAMS; no music.
+# The verdict (SLAMS.4) is a double knock.
+mix:
+  fx_gain: 1.0
+  fade: 0
+  cues:
+    - {sound: gavel, at: SLAMS.0, gain: 0.55}
+    - {sound: gavel, at: SLAMS.1, gain: 0.55}
+    - {sound: gavel, at: SLAMS.2, gain: 0.55}
+    - {sound: gavel, at: SLAMS.3, gain: 0.55}
+    - {sound: gavel, at: SLAMS.4, gain: 0.55}
+    - {sound: gavel, at: SLAMS.4+0.3, gain: 0.6}
