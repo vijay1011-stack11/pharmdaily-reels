@@ -1,32 +1,17 @@
 """Drug of the Day builder: pacing overrides and real episodes, with a fake Kokoro (no model needed)."""
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
 
-from conftest import ROOT, hush, tone
+from conftest import ROOT
 from core import mix
-from core import voice as voice_mod
 from core.script import load
 from formats.dotd import build
 
 
-class FakeEngine:
-    """Phonemes are the lower-cased text; speech is 0.01 s of tone per phoneme character."""
-    def __init__(self):
-        self.tokenizer = self
-
-    def phonemize(self, text, lang):
-        return text.lower()
-
-    def create(self, phonemes, voice, speed, lang, is_phonemes):
-        return np.concatenate([hush(0.05), tone(0.01 * len(phonemes)), hush(0.05)]), voice_mod.SR
-
-
 @pytest.fixture
-def engine(tmp_path, monkeypatch):
-    monkeypatch.setattr(voice_mod, "_engine", FakeEngine())
-    monkeypatch.setenv("REELS_VOICE_CACHE", "off")
+def engine(fake_kokoro):
+    """Kokoro replaced by conftest.FakeKokoro."""
 
 
 def script(**pacing):
