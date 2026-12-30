@@ -147,3 +147,21 @@ def test_python_m_reels_passes_exit_code_through(tmp_path):
                        capture_output=True, text=True, timeout=120)
     assert p.returncode == 1, p.stderr
     assert "MISS  Kokoro model" in p.stdout
+
+
+def test_court_packages_match_package_json():
+    import json
+    deps = json.loads((ROOT / "formats/court/package.json").read_text())["dependencies"]
+    assert set(doctor.COURT_PACKAGES) == set(deps)
+
+
+def test_court_missing_packages(monkeypatch, tmp_path):
+    monkeypatch.setattr(doctor, "COURT", tmp_path)
+    monkeypatch.setattr(doctor.shutil, "which", lambda name: "/usr/bin/npm")
+    r = doctor.check_court()
+    assert not r.ok and r.name == "Court node_modules" and r.needed_for == "the court format"
+    assert r.fix == f"cd {tmp_path} && npm install"
+
+
+def test_court_is_one_of_the_checks():
+    assert doctor.check_court in doctor.CHECKS

@@ -19,7 +19,7 @@ For what the pipeline does end to end, read the [README](README.md) first.
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
 playwright install chromium
-python -m reels doctor        # ffmpeg, Chromium, the Kokoro model, Blocky's node_modules
+python -m reels doctor        # ffmpeg, Chromium, the Kokoro model, Blocky's and Court's node_modules
 ```
 
 The Kokoro model files are only needed to generate speech; the tests run without them.

@@ -190,7 +190,7 @@ python -m reels doctor      # checks all of the above and prints a fix for anyth
 ```
 
 `doctor` exits with status 1 if something is missing. The Kokoro model is only needed for
-voice, and `formats/blocky/node_modules` only for the Blocky format.
+voice, and `formats/blocky/node_modules` and `formats/court/node_modules` only for the Blocky and Court formats.
 
 ## Tests
 
